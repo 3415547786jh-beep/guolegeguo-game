@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>郭了个郭</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --ink:#2d3a22;
+    --panel:#fffdf4;
+    --grass:#7ec850;
+    --grass-d:#5da83a;
+    --accent:#ff9f2e;
+    --danger:#e5484d;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#aee3ff 0%,#d8f3c8 46%,#9ede6e 100%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background:linear-gradient(180deg,#173a52 0%,#1e4d33 52%,#2c6b3a 100%); }
+  }
+  .clouds{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .cloud{ position:absolute; background:rgba(255,255,255,.85); border-radius:999px; filter:blur(1px); animation:drift linear infinite; }
+  .cloud::before,.cloud::after{ content:""; position:absolute; background:inherit; border-radius:50%; }
+  .cloud::before{ width:55%; height:180%; left:14%; top:-95%; }
+  .cloud::after{ width:38%; height:130%; right:12%; top:-60%; }
+  @keyframes drift{ from{ transform:translateX(-22vw);} to{ transform:translateX(115vw);} }
+  @media (prefers-reduced-motion: reduce){
+    .cloud,.mascot,.mascot-wrap,.speech.pop,.toast.show,.float-text,.ring,.particle,.rain,
+    .board-card.endgame,.board-card.shake,.slotbar.warn,.slotbar.danger,.tool.urgent,
+    .tile.newfree .tile-inner,.tile.hint .tile-inner,.slot-tile.pair{ animation:none !important; }
+  }
+
+  .wrap{ position:relative; z-index:1; max-width:520px; margin:0 auto; padding:14px 14px 18px; display:flex; flex-direction:column; gap:10px; }
+
+  /* header */
+  .titlebar{ display:flex; align-items:center; gap:8px; }
+  .game-name{
+    flex:1; min-width:0; font-size:25px; font-weight:900; letter-spacing:2px; color:#2d5a1e;
+    text-shadow:0 2px 0 rgba(255,255,255,.75), 0 4px 12px rgba(60,100,40,.22);
+    white-space:nowrap;
+  }
+  .game-name span{ letter-spacing:0; }
+  @media (prefers-color-scheme: dark){ .game-name{ color:#eaffd8; text-shadow:0 2px 0 rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.3); } }
+  .topbar{ display:flex; align-items:center; gap:8px; }
+  .tabs{ display:flex; background:rgba(255,255,255,.55); border-radius:999px; padding:4px; gap:4px; flex:1; }
+  .tab{
+    flex:1; min-width:0; border:0; cursor:pointer; border-radius:18px; padding:6px 1px; min-height:44px;
+    font:inherit; font-weight:700; font-size:13px; line-height:1.25; color:#4a6b35; background:transparent;
+    white-space:nowrap;
+  }
+  .tab.active{ background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(60,100,40,.25); }
+  .tab small{ display:block; font-weight:500; font-size:10.5px; opacity:.65; }
+  .iconbtn{
+    border:0; cursor:pointer; width:42px; height:42px; min-height:42px; border-radius:50%;
+    background:rgba(255,255,255,.75); font-size:19px; line-height:1; box-shadow:0 2px 8px rgba(60,100,40,.2);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .iconbtn:active{ transform:scale(.93); }
+
+  /* status */
+  .status{ display:flex; align-items:center; gap:10px; background:rgba(255,253,244,.86); border-radius:18px; padding:8px 12px; box-shadow:0 3px 12px rgba(60,100,40,.16); transition:background .25s ease, box-shadow .25s ease; }
+  .status.warn{ background:rgba(255,243,214,.94); box-shadow:0 3px 14px rgba(230,150,30,.28); }
+  .status.danger{ background:rgba(255,226,226,.96); box-shadow:0 3px 16px rgba(229,72,77,.34); }
+  .status.excited{ background:rgba(255,248,205,.96); box-shadow:0 3px 16px rgba(255,170,30,.36); }
+  .mascot-wrap{ position:relative; width:46px; height:46px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .mascot{ font-size:38px; line-height:1; animation:bounce 1.6s ease-in-out infinite; }
+  .mood-badge{ position:absolute; right:-3px; top:-4px; font-size:17px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .mascot-wrap.mood-happy{ animation:happyjump .55s ease 2; }
+  .mascot-wrap.mood-excited{ animation:excitedjump .42s ease 4; }
+  .mascot-wrap.mood-worried{ animation:worriedshake .32s ease 3; }
+  .mascot-wrap.mood-sad{ animation:saddroop 1s ease forwards; }
+  @keyframes bounce{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
+  @keyframes happyjump{ 0%,100%{ transform:translateY(0) rotate(0);} 45%{ transform:translateY(-9px) rotate(-6deg) scale(1.08);} }
+  @keyframes excitedjump{ 0%,100%{ transform:translateY(0) rotate(0);} 35%{ transform:translateY(-11px) rotate(7deg) scale(1.13);} 70%{ transform:translateY(-3px) rotate(-7deg);} }
+  @keyframes worriedshake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-3px) rotate(-3deg);} 75%{ transform:translateX(3px) rotate(3deg);} }
+  @keyframes saddroop{ to{ transform:translateY(4px) rotate(-5deg); filter:saturate(.65);} }
+  .status-main{ flex:1; min-width:0; }
+  .speech{
+    font-size:14px; font-weight:700; line-height:1.32; min-height:37px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    transform-origin:left center;
+  }
+  .speech.pop{ animation:speechpop .32s ease; }
+  @keyframes speechpop{ 40%{ transform:scale(1.045);} }
+  .subline{ font-size:11.5px; color:#6b7f5e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .bar{ height:10px; background:#e4efcf; border-radius:999px; margin-top:6px; overflow:hidden; }
+  .bar-fill{ position:relative; height:100%; width:0%; background:linear-gradient(90deg,var(--grass),#b7e33c); border-radius:999px; transition:width .35s ease; overflow:hidden; }
+  .bar-fill.near{ background:linear-gradient(90deg,#ffb03a,#ffe14d); }
+  .bar-fill.near::after{ content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.75) 50%,transparent 75%); animation:barshine 1.1s linear infinite; }
+  @keyframes barshine{ from{ transform:translateX(-100%);} to{ transform:translateX(100%);} }
+  .status-nums{ text-align:right; font-size:12.5px; color:#5b7350; line-height:1.42; flex-shrink:0; }
+  .status-nums b{ color:var(--ink); font-size:15px; }
+  .combo-num{ font-weight:800; color:#d96f0d; min-height:18px; }
+  .combo-num.hot{ color:#e5484d; animation:combopulse .45s ease infinite alternate; }
+  @keyframes combopulse{ from{ transform:scale(1);} to{ transform:scale(1.09);} }
+
+  /* board */
+  .board-card{
+    background:
+      radial-gradient(circle at 18% 22%, rgba(255,255,255,.16) 0 34px, transparent 35px),
+      radial-gradient(circle at 84% 78%, rgba(255,255,255,.13) 0 44px, transparent 45px),
+      linear-gradient(160deg,#8fd95e,#63b83e);
+    border-radius:22px; padding:12px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 10px 24px rgba(50,95,35,.28);
+  }
+  .board-card.endgame{ animation:endgameglow .9s ease-in-out infinite alternate; }
+  @keyframes endgameglow{
+    from{ box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 10px 24px rgba(50,95,35,.28), 0 0 0 0 rgba(255,205,60,.0); }
+    to{ box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 10px 28px rgba(50,95,35,.34), 0 0 0 5px rgba(255,205,60,.72); }
+  }
+  .board-card.shake{ animation:boardshake .34s ease; }
+  @keyframes boardshake{ 20%{ transform:translateX(-3px) rotate(-.25deg);} 45%{ transform:translateX(3px) rotate(.25deg);} 70%{ transform:translateX(-2px);} }
+  .board{ position:relative; width:100%; container-type:inline-size; }
+  .tile{
+    position:absolute; border:0; background:transparent; padding:2px; margin:0; cursor:default;
+    min-height:0; font:inherit;
+  }
+  .tile-inner{
+    width:100%; height:100%; border-radius:20%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:calc(100cqw / var(--cols) * .54); line-height:1;
+    background:var(--tbg,#fff8e7);
+    box-shadow:0 4px 0 var(--tedge,#d9c9a3), 0 7px 10px rgba(40,70,25,.35);
+    transition:filter .18s ease, transform .15s ease, opacity .2s ease;
+    user-select:none;
+  }
+  .tile.free{ cursor:pointer; }
+  .tile.free .tile-inner{ filter:brightness(1.04); }
+  .tile.free:hover .tile-inner{ transform:translateY(-3px); }
+  .tile.free:active .tile-inner{ transform:translateY(1px); box-shadow:0 1px 0 var(--tedge,#d9c9a3), 0 3px 6px rgba(40,70,25,.35); }
+  .tile.covered{ pointer-events:none; }
+  .tile.covered .tile-inner{ filter:brightness(.58) saturate(.75); }
+  .tile:disabled{ color:inherit; }
+  .tile.gone{ pointer-events:none; }
+  .tile.gone .tile-inner{ opacity:0; transform:scale(.4); }
+  .tile.flip .tile-inner{ animation:flip .4s ease; }
+  @keyframes flip{ 0%{ transform:rotateY(0);} 50%{ transform:rotateY(90deg);} 100%{ transform:rotateY(0);} }
+  .tile.hint{ z-index:999 !important; }
+  .tile.hint .tile-inner{ animation:hintpulse .48s ease 4; }
+  @keyframes hintpulse{
+    0%,100%{ outline:0 solid #fff; transform:translateY(0) scale(1); }
+    50%{ outline:4px solid #fff; transform:translateY(-5px) scale(1.09); filter:brightness(1.16) saturate(1.2); }
+  }
+  .tile.newfree .tile-inner{ animation:revealsparkle .62s ease; }
+  @keyframes revealsparkle{
+    0%{ filter:brightness(1.75) saturate(1.35); transform:scale(.9); }
+    55%{ filter:brightness(1.28); transform:scale(1.07); }
+    100%{ filter:brightness(1.04); transform:scale(1); }
+  }
+
+  /* holding + slot */
+  .holding{ display:none; align-items:center; gap:8px; justify-content:center; min-height:52px; }
+  .holding.show{ display:flex; }
+  .holding-label{ font-size:13px; font-weight:700; color:#3f6128; background:rgba(255,255,255,.6); padding:4px 10px; border-radius:999px; }
+  .hold-tile{
+    width:48px; height:48px; min-height:48px; border:0; cursor:pointer; border-radius:13px; font-size:27px;
+    background:var(--tbg,#fff8e7); box-shadow:0 3px 0 var(--tedge,#d9c9a3), 0 5px 8px rgba(40,70,25,.3);
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .hold-tile:active{ transform:scale(.93); }
+  .slotbar{
+    background:#8a5a33; border-radius:18px; padding:9px;
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 6px 16px rgba(80,50,20,.3);
+  }
+  .slotbar.warn{ animation:warnpulse .7s ease infinite alternate; }
+  @keyframes warnpulse{ from{ box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 0 rgba(255,159,46,.0);} to{ box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 4px rgba(255,159,46,.78);} }
+  .slotbar.danger{ animation:dangerpulse .45s ease infinite alternate; }
+  @keyframes dangerpulse{ from{ box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 0 rgba(229,72,77,.0);} to{ box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 0 0 6px rgba(229,72,77,.88);} }
+  .slotbar.flash{ filter:brightness(1.22); }
+  .slots{ display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+  .cell{
+    aspect-ratio:1; border-radius:13px; background:rgba(0,0,0,.22);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.4);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .slot-tile{
+    width:100%; height:100%; border-radius:13px; font-size:clamp(22px,7.2vw,34px); line-height:1;
+    background:var(--tbg,#fff8e7); box-shadow:0 3px 0 var(--tedge,#d9c9a3);
+    display:flex; align-items:center; justify-content:center; user-select:none;
+  }
+  .slot-tile.pop{ animation:pop .3s ease forwards; }
+  @keyframes pop{ 40%{ transform:scale(1.25) rotate(-4deg);} 100%{ transform:scale(0) rotate(10deg); opacity:0;} }
+  .slot-tile.land{ animation:land .18s ease; }
+  @keyframes land{ 0%{ transform:scale(1.18);} 100%{ transform:scale(1);} }
+  .slot-tile.pair{ animation:pairwiggle .72s ease-in-out infinite; box-shadow:0 3px 0 var(--tedge,#d9c9a3), 0 0 0 2px rgba(255,255,255,.85), 0 0 14px rgba(255,205,60,.85); }
+  @keyframes pairwiggle{ 0%,100%{ transform:rotate(-1.6deg) scale(1);} 50%{ transform:rotate(1.6deg) scale(1.045);} }
+  .slotbar.warn .cell.empty,.slotbar.danger .cell.empty{ animation:emptyblink .55s ease infinite alternate; }
+  @keyframes emptyblink{ from{ background:rgba(0,0,0,.22);} to{ background:rgba(255,255,255,.34);} }
+
+  /* tools */
+  .tools{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .tool{
+    border:0; cursor:pointer; font:inherit; border-radius:16px; padding:10px 4px 8px; min-height:64px;
+    background:var(--panel); box-shadow:0 4px 0 #d8cfb2, 0 8px 14px rgba(60,100,40,.18);
+    display:flex; flex-direction:column; align-items:center; gap:2px; position:relative; color:var(--ink);
+  }
+  .tool:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 #d8cfb2; }
+  .tool:disabled{ opacity:.42; cursor:not-allowed; }
+  .tool.no-tools{ opacity:.58; filter:grayscale(.75); cursor:not-allowed; }
+  .tool.no-tools .count{ background:#9aa48f; }
+  .tool.no-tools .tname{ text-decoration:line-through; }
+  .tool.urgent:not(:disabled){ animation:toolurgent .55s ease infinite alternate; }
+  @keyframes toolurgent{
+    from{ box-shadow:0 4px 0 #d8cfb2, 0 0 0 0 rgba(229,72,77,.0); transform:translateY(0); }
+    to{ box-shadow:0 4px 0 #d8cfb2, 0 0 0 4px rgba(229,72,77,.72); transform:translateY(-2px); }
+  }
+  .tool .ticon{ font-size:24px; line-height:1.15; }
+  .tool .tname{ font-size:14px; font-weight:700; }
+  .tool .count{
+    position:absolute; top:6px; right:8px; background:var(--accent); color:#fff; font-size:11px; font-weight:800;
+    min-width:20px; height:20px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 5px;
+  }
+  .howto{ text-align:center; font-size:13px; color:#3f6128; margin:0; line-height:1.6; }
+  @media (prefers-color-scheme: dark){ .howto{ color:#cfe8b8; } .holding-label{ color:#2d3a22; } }
+
+  /* fly clone + particles */
+  .fly{
+    position:fixed; z-index:60; pointer-events:none; border-radius:20%;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+    background:var(--tbg,#fff8e7); box-shadow:0 4px 0 var(--tedge,#d9c9a3), 0 10px 16px rgba(40,70,25,.4);
+    transition:left .24s cubic-bezier(.3,.7,.4,1), top .24s cubic-bezier(.3,.7,.4,1), width .24s ease, height .24s ease, font-size .24s ease;
+  }
+  .particle{ position:fixed; z-index:61; pointer-events:none; border-radius:50%; animation:burst .55s ease-out forwards; }
+  @keyframes burst{ to{ transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0; } }
+  .rain{ position:fixed; top:-48px; z-index:70; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(112dvh) rotate(340deg); } }
+  .particle.star{ background:transparent !important; line-height:1; text-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .ring{
+    position:fixed; z-index:59; pointer-events:none; border:4px solid rgba(255,205,60,.9); border-radius:50%;
+    transform:translate(-50%,-50%); animation:ringout .55s ease-out forwards;
+  }
+  @keyframes ringout{ from{ width:18px; height:18px; opacity:1;} to{ width:150px; height:150px; opacity:0; border-width:1px;} }
+  .float-text{
+    position:fixed; z-index:72; pointer-events:none; transform:translate(-50%,-50%);
+    font-weight:900; font-size:25px; color:#fff; white-space:nowrap;
+    text-shadow:0 2px 0 #d96f0d, 0 4px 12px rgba(0,0,0,.35);
+    animation:floatup 1.05s ease-out forwards;
+  }
+  .float-text.combo{ font-size:34px; color:#ffe14d; text-shadow:0 2px 0 #e5484d, 0 5px 16px rgba(0,0,0,.4); }
+  @keyframes floatup{
+    0%{ opacity:0; transform:translate(-50%,-35%) scale(.65) rotate(-3deg); }
+    22%{ opacity:1; transform:translate(-50%,-65%) scale(1.14) rotate(2deg); }
+    100%{ opacity:0; transform:translate(-50%,-190%) scale(1) rotate(0); }
+  }
+  .toast{
+    position:fixed; left:50%; top:max(74px, calc(env(safe-area-inset-top,0px) + 58px)); z-index:75;
+    transform:translate(-50%,-18px) scale(.92); opacity:0; pointer-events:none;
+    max-width:min(92vw,460px); padding:11px 18px; border-radius:999px; text-align:center;
+    font-size:17px; font-weight:900; color:#fff; background:rgba(62,112,38,.94);
+    box-shadow:0 10px 28px rgba(35,70,25,.36), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:opacity .22s ease, transform .22s cubic-bezier(.2,1.35,.4,1);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0) scale(1); }
+  .toast.combo{ background:linear-gradient(90deg,#ff8a1e,#e5484d); font-size:19px; }
+  .toast.milestone{ background:linear-gradient(90deg,#4d9b35,#ffb03a); }
+  .toast.near{ background:linear-gradient(90deg,#ffb03a,#ffcf3d); color:#5b3900; }
+  .toast.danger{ background:linear-gradient(90deg,#c92f36,#ff6b4a); }
+  .toast.warn{ background:linear-gradient(90deg,#e8890c,#ffb03a); }
+
+  /* modal */
+  .overlay{
+    position:fixed; inset:0; z-index:80; background:rgba(30,45,20,.55); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background:var(--panel); border-radius:26px; padding:28px 24px 22px; max-width:360px; width:100%;
+    text-align:center; box-shadow:0 24px 50px rgba(0,0,0,.35); animation:modalin .3s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes modalin{ from{ transform:scale(.8) translateY(16px); opacity:0;} }
+  .modal .big{ font-size:64px; line-height:1.1; }
+  .modal h2{ margin:8px 0 6px; font-size:26px; }
+  .modal p{ margin:0 0 18px; color:#63755a; font-size:15px; line-height:1.6; }
+  .modal .btns{ display:flex; flex-direction:column; gap:10px; }
+  .btn{
+    border:0; cursor:pointer; font:inherit; font-weight:800; font-size:17px; border-radius:999px;
+    padding:14px 20px; min-height:52px; background:linear-gradient(180deg,#ffb03a,#ff8a1e); color:#fff;
+    box-shadow:0 5px 0 #d96f0d, 0 10px 18px rgba(220,120,20,.35);
+  }
+  .btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #d96f0d; }
+  .btn.ghost{ background:#eef3df; color:#4a6b35; box-shadow:0 5px 0 #cfdcb4; }
+  .btn.ghost:active{ box-shadow:0 2px 0 #cfdcb4; }
+</style>
+</head>
+<body>
+<div class="clouds" aria-hidden="true">
+  <div class="cloud" style="width:110px;height:30px;top:6%;animation-duration:75s;"></div>
+  <div class="cloud" style="width:76px;height:22px;top:15%;animation-duration:55s;animation-delay:-28s;"></div>
+  <div class="cloud" style="width:140px;height:36px;top:2%;animation-duration:95s;animation-delay:-60s;"></div>
+</div>
+
+<div class="wrap">
+  <div class="titlebar">
+    <div class="game-name">郭了个郭 <span>🐑</span></div>
+    <button class="iconbtn" id="soundBtn" aria-label="开关音效">🔊</button>
+    <button class="iconbtn" id="restartBtn" aria-label="重新开始本关">↻</button>
+  </div>
+
+  <div class="topbar">
+    <div class="tabs" role="tablist" aria-label="关卡选择">
+      <button class="tab active" id="tab1" role="tab">第 1 关<small>热身</small></button>
+      <button class="tab" id="tab2" role="tab">第 2 关<small>地狱</small></button>
+      <button class="tab" id="tab3" role="tab">第 3 关<small>噩梦</small></button>
+      <button class="tab" id="tab4" role="tab">第 4 关<small>无人能过</small></button>
+      <button class="tab" id="tab5" role="tab">第 5 关<small>羊山羊海</small></button>
+      <button class="tab" id="tab6" role="tab">第 6 关<small>千羊绝境</small></button>
+    </div>
+  </div>
+
+  <div class="status" id="statusCard">
+    <div class="mascot-wrap" id="mascotWrap" aria-hidden="true">
+      <div class="mascot" id="mascot">🐑</div>
+      <span class="mood-badge" id="moodBadge">🌿</span>
+    </div>
+    <div class="status-main">
+      <div class="speech" id="speech" aria-live="polite">点三块一样的就能消除！</div>
+      <div class="subline" id="subline">凑齐 3 个相同图案就能消除</div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+    <div class="status-nums">
+      <div>剩余 <b id="remainNum">0</b> 块</div>
+      <div>⏱ <b id="timer">0:00</b></div>
+      <div class="combo-num" id="comboNum">等待连消</div>
+    </div>
+  </div>
+
+  <div class="board-card" id="boardCard">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="holding" id="holding">
+    <span class="holding-label">暂存区 · 点一下放回槽位</span>
+    <span id="holdTiles" style="display:flex;gap:8px;"></span>
+  </div>
+
+  <div class="slotbar" id="slotbar">
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="tools">
+    <button class="tool" id="toolMove">
+      <span class="count" id="countMove">1</span>
+      <span class="ticon">📤</span><span class="tname">移出</span>
+    </button>
+    <button class="tool" id="toolUndo">
+      <span class="count" id="countUndo">1</span>
+      <span class="ticon">↩️</span><span class="tname">撤回</span>
+    </button>
+    <button class="tool" id="toolShuffle">
+      <span class="count" id="countShuffle">1</span>
+      <span class="ticon">🔀</span><span class="tname">洗牌</span>
+    </button>
+  </div>
+
+  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。通关第六关还有神秘惊喜等你 🎁</p>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="big" id="modalEmoji">🐑</div>
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div class="btns" id="modalBtns"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TYPES = [
+    {e:"🐑", bg:"#fdf6ec", edge:"#dcc7a8"},
+    {e:"🌿", bg:"#e6f7dc", edge:"#a9d68a"},
+    {e:"🥕", bg:"#ffeedd", edge:"#f2b183"},
+    {e:"🍎", bg:"#ffe3e3", edge:"#eda3a3"},
+    {e:"🌽", bg:"#fff6d6", edge:"#ecd27e"},
+    {e:"🍓", bg:"#ffe6ef", edge:"#f0a8c0"},
+    {e:"🧀", bg:"#fff3cf", edge:"#e8cd7a"},
+    {e:"🥦", bg:"#e2f5e0", edge:"#9ccb96"},
+    {e:"🍇", bg:"#efe4fb", edge:"#c3a6e8"},
+    {e:"🍉", bg:"#e0f7e8", edge:"#93d3a8"},
+    {e:"🥛", bg:"#e8f3fd", edge:"#a9cbe8"},
+    {e:"🌻", bg:"#fff8db", edge:"#e6cf7d"},
+    {e:"🍄", bg:"#ffe9e0", edge:"#e8b096"},
+    {e:"🐰", bg:"#fdeef4", edge:"#e3b3c8"},
+    {e:"🦆", bg:"#fff9d9", edge:"#e8d98a"},
+    {e:"🐷", bg:"#ffe6ec", edge:"#efa9bc"},
+    {e:"🍋", bg:"#fffbd6", edge:"#e8dc7d"},
+    {e:"🍑", bg:"#ffe9dc", edge:"#f0b48f"},
+    {e:"🥝", bg:"#e9f7dc", edge:"#a8cc82"},
+    {e:"🍒", bg:"#ffe3ea", edge:"#eda0b4"}
+  ];
+
+  var boardEl = document.getElementById("board");
+  var slotsEl = document.getElementById("slots");
+  var slotbarEl = document.getElementById("slotbar");
+  var holdingEl = document.getElementById("holding");
+  var holdTilesEl = document.getElementById("holdTiles");
+  var speechEl = document.getElementById("speech");
+  var sublineEl = document.getElementById("subline");
+  var statusEl = document.getElementById("statusCard");
+  var boardCardEl = document.getElementById("boardCard");
+  var mascotEl = document.getElementById("mascot");
+  var mascotWrapEl = document.getElementById("mascotWrap");
+  var moodBadgeEl = document.getElementById("moodBadge");
+  var toastEl = document.getElementById("toast");
+  var comboEl = document.getElementById("comboNum");
+  var barFillEl = document.getElementById("barFill");
+  var remainEl = document.getElementById("remainNum");
+  var timerEl = document.getElementById("timer");
+  var overlayEl = document.getElementById("overlay");
+
+  var cells = [];
+  for (var i = 0; i < 7; i++){
+    var c = document.createElement("div");
+    c.className = "cell";
+    slotsEl.appendChild(c);
+    cells.push(c);
+  }
+
+  var level = 1;
+  var tiles = [];        // {id,x,y,z,type,state,el}
+  var posIndex = {};     // "x2,y2" -> tiles there, for fast cover checks at 1000+ tiles
+  function noTools(){ return level >= 4; }
+  var slot = [];         // tile ids, display order
+  var holding = [];      // tile ids
+  var history = [];      // picked tile ids
+  var tools = { move:1, undo:1, shuffle:1 };
+  var total = 0, eliminated = 0, moves = 0;
+  var combo = 0, maxCombo = 0, clears = 0, lastClearAt = 0;
+  var announced = {}, dangerLevel = 0, moodUntil = 0;
+  var idleTimer = null, idleStep = 0, toastTimer = null;
+  var lock = false, over = false;
+  var startAt = null, timerInt = null;
+  var soundOn = true, audioCtx = null;
+
+  function shuffleArr(a){
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function pickOne(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function remainingTotal(){ return boardCount() + slot.length + holding.length; }
+  function progressPct(){ return total ? eliminated / total * 100 : 0; }
+  function isNearClear(){
+    var left = remainingTotal();
+    return left > 0 && left <= 18 && progressPct() >= 80;
+  }
+  function setMood(mood, badge, holdMs){
+    mascotWrapEl.className = "mascot-wrap" + (mood ? " mood-" + mood : "");
+    mascotEl.textContent = mood === "worried" ? "🐐" : mood === "happy" || mood === "excited" ? "🐏" : "🐑";
+    moodBadgeEl.textContent = badge || "🌿";
+    moodUntil = Date.now() + (holdMs || 1900);
+    setTimeout(refreshMood, (holdMs || 1900) + 30);
+  }
+  function refreshMood(){
+    if (Date.now() < moodUntil || over) return;
+    if (slot.length >= 6){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🐐"; moodBadgeEl.textContent = "😱"; }
+    else if (slot.length === 5){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🐐"; moodBadgeEl.textContent = "⚠️"; }
+    else if (isNearClear()){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🐏"; moodBadgeEl.textContent = "🏁"; }
+    else if (combo >= 2 && Date.now() - lastClearAt < 7000){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🐏"; moodBadgeEl.textContent = "🔥"; }
+    else { mascotWrapEl.className = "mascot-wrap"; mascotEl.textContent = "🐑"; moodBadgeEl.textContent = progressPct() >= 50 ? "⭐" : "🌿"; }
+  }
+  function say(msg, mood, badge){
+    speechEl.textContent = msg;
+    speechEl.classList.remove("pop"); void speechEl.offsetWidth; speechEl.classList.add("pop");
+    if (mood || badge) setMood(mood || "", badge || "🌿");
+  }
+  function toast(msg, kind, ms){
+    toastEl.textContent = msg;
+    toastEl.className = "toast show" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 2100);
+  }
+  function vibrate(pattern){
+    try{ if (navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+  }
+  function floatText(text, x, y, kind){
+    var el = document.createElement("div");
+    el.className = "float-text" + (kind ? " " + kind : "");
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1100);
+  }
+  function ringAt(x, y){
+    var el = document.createElement("div");
+    el.className = "ring";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 600);
+  }
+
+  /* ---------- sound ---------- */
+  function beep(freq, dur, type, vol, delay){
+    if (!soundOn) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur);
+    }catch(e){}
+  }
+  var sfx = {
+    pick: function(){ beep(620, .09, "triangle", .1); },
+    land: function(){ beep(340, .07, "sine", .1); },
+    pair: function(){ beep(880,.1,"triangle",.11); beep(1175,.14,"triangle",.11,.07); },
+    clear: function(comboLevel){
+      var lift = Math.min(comboLevel || 1, 7) * 55;
+      beep(700 + lift,.12,"triangle",.13);
+      beep(920 + lift,.12,"triangle",.13,.07);
+      beep(1240 + lift,.22,"triangle",.14,.14);
+      if ((comboLevel || 1) >= 3) beep(1560 + lift,.26,"triangle",.13,.22);
+    },
+    milestone: function(){ [659,784,988,1319].forEach(function(f,i){ beep(f,.16,"triangle",.12,i*.08); }); },
+    near: function(){ [784,988,1175,1568].forEach(function(f,i){ beep(f,.15,"triangle",.12,i*.07); }); },
+    danger: function(){ beep(440,.13,"square",.045); beep(440,.13,"square",.045,.16); },
+    tool: function(){ beep(520,.1,"triangle",.1); beep(780,.14,"triangle",.1,.08); },
+    bad: function(){ beep(196,.25,"sawtooth",.06); beep(147,.35,"sawtooth",.06,.12); },
+    win: function(){ [523,659,784,1047,1319].forEach(function(f,i){ beep(f,.22,"triangle",.14,i*.11); }); }
+  };
+
+  /* ---------- level generation ---------- */
+  function genPositions(lv){
+    var pos = [];
+    if (lv === 1){
+      var xs = [0.5,1.5,2.5,3.5], ys = [0.5,1.5,2.5];
+      xs.forEach(function(x){ ys.forEach(function(y){ pos.push({x:x,y:y,z:0}); }); });
+      [1,2,3].forEach(function(x){ [1,2].forEach(function(y){ pos.push({x:x,y:y,z:1}); }); });
+      [1.5,2.5,3.5].forEach(function(x){ pos.push({x:x,y:1.5,z:2}); });
+      return { cols:5, rows:4, pos:pos, maxOpen:3, newWeight:1, completeWeight:1.2 };
+    }
+    var conf = {
+      2: { cols:7,  rows:8,  counts:[42,33,24,15,9,6] },                                  // 129
+      3: { cols:7,  rows:9,  counts:[48,42,36,27,18,12,6] },                              // 189
+      4: { cols:7,  rows:10, counts:[54,48,42,36,27,18,9] },                              // 234
+      5: { cols:9,  rows:12, counts:[99,84,78,72,63,57,48,39] },                          // 540
+      6: { cols:10, rows:13, counts:[120,108,105,102,96,90,84,78,72,63,51,33] }          // 1002
+    }[lv];
+    var cols = conf.cols, rows = conf.rows, counts = conf.counts;
+    var below = [];
+    counts.forEach(function(count, z){
+      var off = (z % 2 === 1) ? 0.5 : 0;
+      var cand = [];
+      for (var x = off; x < cols - off - 0.01; x += 1){
+        for (var y = off; y < rows - off - 0.01; y += 1){
+          var dx = (x - (cols-1)/2) / cols, dy = (y - (rows-1)/2) / rows;
+          var w = 2.4 - Math.sqrt(dx*dx + dy*dy) * 2.2;
+          if (z > 0){
+            var overlaps = below.some(function(b){ return Math.abs(b.x-x) < 0.99 && Math.abs(b.y-y) < 0.99; });
+            w *= overlaps ? 3 : 0.15;
+          }
+          cand.push({ x:x, y:y, z:z, w:Math.max(w, 0.05) });
+        }
+      }
+      var layer = [];
+      for (var n = 0; n < count && cand.length; n++){
+        var sum = cand.reduce(function(s,c){ return s + c.w; }, 0);
+        var r = Math.random() * sum, idx = 0;
+        while (idx < cand.length - 1 && (r -= cand[idx].w) > 0) idx++;
+        layer.push(cand.splice(idx,1)[0]);
+      }
+      layer.forEach(function(p){ pos.push({x:p.x,y:p.y,z:p.z}); });
+      below = layer;
+    });
+    // Higher maxOpen / newWeight and lower completeWeight mean more types
+    // crowding the slot at once and pairs lingering longer before the
+    // third copy shows up. Levels 4-6 are tuned to be brutal — and they
+    // have no tools at all, so the slot has to be managed by hand.
+    var tune = (lv === 6) ? { maxOpen:6, newWeight:16, completeWeight:0.35 } :
+               (lv === 5) ? { maxOpen:6, newWeight:14, completeWeight:0.4 } :
+               (lv === 4) ? { maxOpen:6, newWeight:12, completeWeight:0.45 } :
+               (lv === 3) ? { maxOpen:6, newWeight:8,  completeWeight:0.6 } :
+                            { maxOpen:5, newWeight:5,  completeWeight:0.9 };
+    return { cols:cols, rows:rows, pos:pos,
+             maxOpen:tune.maxOpen, newWeight:tune.newWeight,
+             completeWeight:tune.completeWeight };
+  }
+
+  function assignTypes(pos, maxOpen, newWeight, completeWeight){
+    // Find a valid removal order first, then deal types along that order
+    // while simulating the 7-slot bar: at most maxOpen types are ever
+    // "open" at once and the simulated slot never overflows, so following
+    // the order always wins — hard, but never impossible. Higher maxOpen
+    // and newWeight mean more types crowding the slot at the same time.
+    // Cover graph via a half-grid spatial hash: coordinates are multiples
+    // of 0.5, so anything overlapping a tile sits in its own cell or the
+    // 8 neighbouring half-cells. Keeps level 6 (1002 tiles) instant
+    // instead of the old O(n^3) rescan.
+    var byCell = {};
+    pos.forEach(function(p, i){
+      var key = (p.x*2) + "," + (p.y*2);
+      (byCell[key] = byCell[key] || []).push(i);
+    });
+    var coverCount = new Array(pos.length).fill(0);
+    var covers = pos.map(function(){ return []; });
+    pos.forEach(function(p, i){
+      for (var dx = -1; dx <= 1; dx++){
+        for (var dy = -1; dy <= 1; dy++){
+          var cell = byCell[(p.x*2+dx) + "," + (p.y*2+dy)] || [];
+          cell.forEach(function(j){
+            if (pos[j].z > p.z){ coverCount[i]++; covers[j].push(i); }
+          });
+        }
+      }
+    });
+    var freeList = [];
+    coverCount.forEach(function(c, i){ if (c === 0) freeList.push(i); });
+    var order = [];
+    while (freeList.length){
+      var fi = Math.floor(Math.random() * freeList.length);
+      var pick = freeList[fi];
+      freeList[fi] = freeList[freeList.length - 1];
+      freeList.pop();
+      order.push(pick);
+      covers[pick].forEach(function(i){
+        if (--coverCount[i] === 0) freeList.push(i);
+      });
+    }
+    // Balanced quotas: every type gets a similar number of triples.
+    var triples = pos.length / 3;
+    var quota = TYPES.map(function(){ return 0; });
+    var dealt = 0;
+    while (dealt < triples){
+      var round = shuffleArr(TYPES.map(function(_, i){ return i; }));
+      for (var r = 0; r < round.length && dealt < triples; r++){
+        quota[round[r]] += 3;
+        dealt++;
+      }
+    }
+    var open = {}, openCount = 0, slotSize = 0, seq = [];
+    while (seq.length < pos.length){
+      var cand = [], weights = [];
+      for (var t = 0; t < TYPES.length; t++){
+        if (quota[t] <= 0) continue;
+        var c = open[t] || 0;
+        if (c === 0 && openCount >= maxOpen) continue;
+        if (slotSize >= 6 && c !== 2) continue;
+        if (slotSize === 5 && c === 0){
+          // Landing on 6 is only safe if some open type can complete next.
+          var hasPair = false;
+          for (var k in open){ if (open[k] === 2){ hasPair = true; break; } }
+          if (!hasPair) continue;
+        }
+        cand.push(t);
+        weights.push(c === 0 ? newWeight : (c === 2 ? completeWeight : 2));
+      }
+      var sum = weights.reduce(function(s, w){ return s + w; }, 0);
+      var roll = Math.random() * sum, idx = 0;
+      while (idx < cand.length - 1 && (roll -= weights[idx]) > 0) idx++;
+      var chosen = cand[idx];
+      quota[chosen]--;
+      seq.push(chosen);
+      if (!open[chosen]){ open[chosen] = 0; openCount++; }
+      open[chosen]++;
+      slotSize++;
+      if (open[chosen] === 3){ delete open[chosen]; openCount--; slotSize -= 3; }
+    }
+    var types = new Array(pos.length);
+    order.forEach(function(posIdx, i){ types[posIdx] = seq[i]; });
+    return types;
+  }
+
+  function startLevel(lv){
+    level = lv;
+    var gen = genPositions(lv);
+    var types = assignTypes(gen.pos, gen.maxOpen, gen.newWeight, gen.completeWeight);
+    tiles = gen.pos.map(function(p, i){
+      return { id:i, x:p.x, y:p.y, z:p.z, type:types[i], state:"board", el:null };
+    });
+    slot = []; holding = []; history = [];
+    // Levels 1-3 start with one of each prop; from level 4 on there are
+    // no tools at all.
+    tools = noTools() ? { move:0, undo:0, shuffle:0 } : { move:1, undo:1, shuffle:1 };
+    posIndex = {};
+    tiles.forEach(function(t){
+      var key = (t.x*2) + "," + (t.y*2);
+      (posIndex[key] = posIndex[key] || []).push(t);
+    });
+    total = tiles.length; eliminated = 0; moves = 0;
+    combo = 0; maxCombo = 0; clears = 0; lastClearAt = 0;
+    announced = {}; dangerLevel = 0; idleStep = 0; moodUntil = 0;
+    clearTimeout(idleTimer); clearTimeout(toastTimer);
+    toastEl.classList.remove("show");
+    lock = false; over = false; startAt = null;
+    clearInterval(timerInt); timerEl.textContent = "0:00";
+
+    for (var tn = 1; tn <= 6; tn++){
+      document.getElementById("tab" + tn).classList.toggle("active", lv === tn);
+    }
+
+    boardEl.innerHTML = "";
+    boardEl.style.aspectRatio = gen.cols + " / " + gen.rows;
+    boardEl.style.setProperty("--cols", gen.cols);
+    tiles.forEach(function(t){
+      var b = document.createElement("div");
+      b.className = "tile";
+      b.setAttribute("aria-label", "方块 " + TYPES[t.type].e);
+      b.style.left = (t.x / gen.cols * 100) + "%";
+      b.style.top = (t.y / gen.rows * 100) + "%";
+      b.style.width = (100 / gen.cols) + "%";
+      b.style.height = (100 / gen.rows) + "%";
+      b.style.zIndex = t.z * 10 + Math.round(t.y);
+      var inner = document.createElement("div");
+      inner.className = "tile-inner";
+      inner.textContent = TYPES[t.type].e;
+      inner.style.setProperty("--tbg", TYPES[t.type].bg);
+      inner.style.setProperty("--tedge", TYPES[t.type].edge);
+      b.appendChild(inner);
+      b.addEventListener("click", function(){ pickTile(t); });
+      b.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); pickTile(t); }
+      });
+      t.el = b;
+      boardEl.appendChild(b);
+    });
+
+    say(lv === 1 ? "点三块一样的就能消除！" :
+        lv === 2 ? "地狱第二关，129 块六层叠，冷静慢慢来…" :
+        lv === 3 ? "噩梦第三关，189 块七层叠，槽位会挤得很满…" :
+        lv === 4 ? "第四关·无人能过：234 块，本关无道具可供使用，祝你好运…" :
+        lv === 5 ? "第五关·羊山羊海：540 块八层叠，本关无道具可供使用…" :
+                   "第六关·千羊绝境：无道具，通关有神秘惊喜！",
+        lv === 6 ? "excited" : lv >= 3 ? "worried" : "happy",
+        lv === 6 ? "🎁" : lv >= 4 ? "👑" : lv === 3 ? "😱" : "🌿");
+    renderAll();
+    if (lv === 6){
+      showModal("🎁", "神秘惊喜预告",
+        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用，惊喜就在终点等你——敢不敢冲？",
+        [
+          { label:"开始挑战，冲向惊喜 🎁", onClick:function(){
+              toast("🚫 本关无道具可供使用", "danger", 2600);
+              resetIdle(18000);
+            } }
+        ]);
+    } else if (noTools()) toast("🚫 本关无道具可供使用", "danger", 2600);
+    resetIdle(18000);
+  }
+
+  /* ---------- game logic ---------- */
+  function isCovered(t){
+    // Only tiles in the same or neighbouring half-grid cells can overlap.
+    for (var dx = -1; dx <= 1; dx++){
+      for (var dy = -1; dy <= 1; dy++){
+        var cell = posIndex[(t.x*2+dx) + "," + (t.y*2+dy)] || [];
+        for (var i = 0; i < cell.length; i++){
+          if (cell[i].state === "board" && cell[i].z > t.z) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function boardCount(){ return tiles.filter(function(t){ return t.state === "board"; }).length; }
+
+  function slotInsertIndex(type){
+    var idx = -1;
+    slot.forEach(function(id, i){ if (tiles[id].type === type) idx = i; });
+    return idx === -1 ? slot.length : idx + 1;
+  }
+  function slotCounts(){
+    var counts = {};
+    slot.forEach(function(id){ counts[tiles[id].type] = (counts[tiles[id].type] || 0) + 1; });
+    return counts;
+  }
+  function pairTypes(){
+    var counts = slotCounts();
+    return Object.keys(counts).filter(function(t){ return counts[t] === 2; }).map(Number);
+  }
+  function freeTiles(){
+    return tiles.filter(function(t){ return t.state === "board" && !isCovered(t); });
+  }
+  function freeOfType(type){
+    return freeTiles().filter(function(t){ return t.type === type; });
+  }
+  function clearHints(){
+    tiles.forEach(function(t){ if (t.el) t.el.classList.remove("hint"); });
+  }
+  function hintTiles(list){
+    clearHints();
+    list.slice(0, 3).forEach(function(t){
+      t.el.classList.add("hint");
+      setTimeout(function(){ t.el.classList.remove("hint"); }, 2100);
+    });
+  }
+  function usefulHint(){
+    var pairs = pairTypes();
+    for (var i = 0; i < pairs.length; i++){
+      var match = freeOfType(pairs[i]);
+      if (match.length) return { tiles:[match[0]], msg:"小羊指了指 " + TYPES[pairs[i]].e + "，点它就能消除！" };
+    }
+    var counts = slotCounts(), free = freeTiles(), byType = {};
+    free.forEach(function(t){ (byType[t.type] = byType[t.type] || []).push(t); });
+    var best = null;
+    Object.keys(byType).forEach(function(type){
+      var score = (counts[type] || 0) * 10 + byType[type].length;
+      if (!best || score > best.score) best = { type:Number(type), tiles:byType[type], score:score };
+    });
+    if (!best) return null;
+    if ((counts[best.type] || 0) === 1 && best.tiles.length >= 2)
+      return { tiles:best.tiles.slice(0,2), msg:"槽位里有 " + TYPES[best.type].e + "，上面这两块能凑齐！" };
+    if (best.tiles.length >= 3)
+      return { tiles:best.tiles.slice(0,3), msg:"这三块 " + TYPES[best.type].e + " 都露在外面，可以一口气拿走！" };
+    return { tiles:[best.tiles[0]], msg:"先从亮着的 " + TYPES[best.type].e + " 下手，看看下面藏了什么。" };
+  }
+  function resetIdle(ms){
+    clearTimeout(idleTimer);
+    if (over) return;
+    idleTimer = setTimeout(idleNudge, ms || 15000);
+  }
+  function idleNudge(){
+    if (over || overlayEl.classList.contains("show")) return;
+    if (lock){ resetIdle(5000); return; }
+    idleStep++;
+    var hint = usefulHint();
+    if (slot.length >= 6){
+      say("小羊急得直跺脚：槽位只剩一格啦！", "worried", "😱");
+      toast("⚠️ 槽位只剩 1 格", "danger", 1800);
+    } else if (isNearClear()){
+      say("快通关啦，只剩 " + remainingTotal() + " 块，冲鸭！", "excited", "🏁");
+    } else if (hint){
+      say(hint.msg, "happy", "💡");
+      hintTiles(hint.tiles);
+    } else {
+      say(pickOne(["小羊在等你出招…","别慌，先看亮着的图案。","羊群屏住呼吸看着你。"]), "", "👀");
+    }
+    resetIdle(18000);
+  }
+  function milestoneFor(prevRemaining, prevPct){
+    var left = remainingTotal(), pct = progressPct();
+    var remainMarks = [
+      { n:750, msg:"🎉 只剩 750 块啦，千羊绝境松动了！" },
+      { n:500, msg:"🎉 只剩 500 块，已经消掉一大片！" },
+      { n:300, msg:"🎉 只剩 300 块，羊山在变矮！" },
+      { n:200, msg:"🎉 只剩 200 块，节奏稳住！" },
+      { n:150, msg:"🎉 只剩 150 块，胜利越来越近！" },
+      { n:100, msg:"🎉 只剩 100 块啦，已经消掉一大片！" },
+      { n:75,  msg:"🎉 只剩 75 块，节奏稳住！" },
+      { n:50,  msg:"🎉 只剩 50 块，胜利越来越近！" },
+      { n:30,  msg:"🔥 只剩 30 块，快看到终点啦！" },
+      { n:18,  msg:"🏁 快通关啦！只剩 18 块！" },
+      { n:12,  msg:"🏁 最后 12 块，稳住别浪！" },
+      { n:9,   msg:"🏁 只剩 9 块，三组就通关！" },
+      { n:6,   msg:"🏁 只剩 6 块，两组就通关！" },
+      { n:3,   msg:"🏁 最后一组！点完就通关！" }
+    ];
+    for (var i = 0; i < remainMarks.length; i++){
+      var m = remainMarks[i];
+      if (total > m.n + 9 && prevRemaining > m.n && left <= m.n && !announced["r" + m.n]){
+        announced["r" + m.n] = true;
+        return m.msg;
+      }
+    }
+    var pctMarks = [
+      { n:25, msg:"🌿 已经消掉四分之一啦！" },
+      { n:50, msg:"🎉 过半啦！羊群在为你加油！" },
+      { n:75, msg:"🔥 只剩四分之一，胜利在望！" },
+      { n:90, msg:"🏁 快通关啦！已经完成 90%！" }
+    ];
+    for (var j = 0; j < pctMarks.length; j++){
+      var p = pctMarks[j];
+      if (prevPct < p.n && pct >= p.n && !announced["p" + p.n]){
+        announced["p" + p.n] = true;
+        return p.msg;
+      }
+    }
+    return null;
+  }
+
+  function startTimer(){
+    if (startAt) return;
+    startAt = Date.now();
+    timerInt = setInterval(function(){
+      var s = Math.floor((Date.now() - startAt) / 1000);
+      timerEl.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+      if (combo >= 2 && Date.now() - lastClearAt >= 7000){
+        combo = 0;
+        renderHUD();
+      }
+    }, 500);
+  }
+  function elapsedText(){
+    if (!startAt) return "0 秒";
+    var s = Math.floor((Date.now() - startAt) / 1000);
+    return s >= 60 ? Math.floor(s/60) + " 分 " + (s%60) + " 秒" : s + " 秒";
+  }
+
+  async function pickTile(t){
+    if (lock || over || t.state !== "board" || isCovered(t)) return;
+    if (slot.length >= 7) return;
+    lock = true;
+    clearHints();
+    resetIdle();
+    startTimer();
+    moves++;
+    sfx.pick();
+    var freeBefore = {};
+    freeTiles().forEach(function(o){ freeBefore[o.id] = true; });
+    var insertAt = slotInsertIndex(t.type);
+    var fromRect = t.el.getBoundingClientRect();
+    t.state = "slot";
+    history.push(t.id);
+    renderBoard();
+    freeTiles().forEach(function(o){
+      if (!freeBefore[o.id]){
+        o.el.classList.add("newfree");
+        setTimeout(function(){ o.el.classList.remove("newfree"); }, 700);
+      }
+    });
+    await fly(t, fromRect, cells[insertAt].getBoundingClientRect());
+    slot.splice(insertAt, 0, t.id);
+    sfx.land();
+    renderSlot(t.id);
+    await afterSlotChange(t.type);
+    lock = false;
+    renderAll();
+  }
+
+  function fly(t, from, to){
+    return new Promise(function(resolve){
+      var clone = document.createElement("div");
+      clone.className = "fly";
+      clone.textContent = TYPES[t.type].e;
+      clone.style.setProperty("--tbg", TYPES[t.type].bg);
+      clone.style.setProperty("--tedge", TYPES[t.type].edge);
+      clone.style.left = from.left + "px";
+      clone.style.top = from.top + "px";
+      clone.style.width = from.width + "px";
+      clone.style.height = from.height + "px";
+      clone.style.fontSize = (from.width * 0.54) + "px";
+      document.body.appendChild(clone);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          clone.style.left = to.left + "px";
+          clone.style.top = to.top + "px";
+          clone.style.width = to.width + "px";
+          clone.style.height = to.height + "px";
+          clone.style.fontSize = (to.width * 0.55) + "px";
+        });
+      });
+      setTimeout(function(){ clone.remove(); resolve(); }, 260);
+    });
+  }
+
+  async function afterSlotChange(type){
+    var ids = slot.filter(function(id){ return tiles[id].type === type; });
+    if (ids.length === 3){
+      var prevRemaining = remainingTotal(), prevPct = progressPct();
+      var now = Date.now();
+      combo = (now - lastClearAt <= 7000) ? combo + 1 : 1;
+      lastClearAt = now;
+      maxCombo = Math.max(maxCombo, combo);
+      clears++;
+      await sleep(120);
+      sfx.clear(combo);
+      vibrate(combo >= 3 ? [35,40,35,40,70] : 35);
+      var centers = [];
+      ids.forEach(function(id){
+        var el = cells[slot.indexOf(id)].querySelector(".slot-tile");
+        if (el){
+          el.classList.add("pop");
+          burst(el, combo);
+          var r = el.getBoundingClientRect();
+          centers.push({ x:r.left + r.width/2, y:r.top + r.height/2 });
+        }
+      });
+      if (centers.length){
+        var cx = centers.reduce(function(s,c){ return s + c.x; }, 0) / centers.length;
+        var cy = centers.reduce(function(s,c){ return s + c.y; }, 0) / centers.length;
+        ringAt(cx, cy);
+        floatText(combo >= 2 ? "🔥 " + combo + " 连消！" : "+3", cx, cy - 8, combo >= 2 ? "combo" : "");
+      }
+      slotbarEl.classList.add("flash");
+      setTimeout(function(){ slotbarEl.classList.remove("flash"); }, 260);
+      if (combo >= 3){
+        boardCardEl.classList.remove("shake"); void boardCardEl.offsetWidth; boardCardEl.classList.add("shake");
+        setTimeout(function(){ boardCardEl.classList.remove("shake"); }, 380);
+      }
+      await sleep(300);
+      slot = slot.filter(function(id){ return ids.indexOf(id) === -1; });
+      ids.forEach(function(id){ tiles[id].state = "gone"; });
+      eliminated += 3;
+      dangerLevel = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
+      if (remainingTotal() === 0) return win();
+
+      var milestone = milestoneFor(prevRemaining, prevPct);
+      var left = remainingTotal();
+      var comboPraise = combo >= 5 ? "神仙手速！已经 " + combo + " 连消啦！" :
+                        combo === 4 ? "四连消！羊群都看呆了！" :
+                        combo === 3 ? "三连消！这手感绝了！" :
+                        combo === 2 ? "二连消！趁热打铁！" : null;
+      if (milestone){
+        toast(milestone, isNearClear() ? "near" : "milestone", 2400);
+        if (isNearClear()) sfx.near(); else sfx.milestone();
+        say(comboPraise || milestone.replace(/^[^\u4e00-\u9fa5]+/, ""),
+            isNearClear() ? "excited" : "happy", isNearClear() ? "🏁" : "🎉");
+      } else if (comboPraise){
+        toast("🔥 " + combo + " 连消！", "combo", 1700);
+        say(comboPraise, "excited", "🔥");
+      } else if (isNearClear()){
+        toast("🏁 快通关啦！只剩 " + left + " 块", "near", 2000);
+        say(pickOne([
+          "快通关啦！只剩 " + left + " 块，稳住！",
+          "终点就在眼前，还剩 " + left + " 块！",
+          "最后一口气，剩 " + left + " 块别浪！"
+        ]), "excited", "🏁");
+      } else if (slot.length >= 5){
+        say("消除成功！但槽位还有 " + slot.length + " 块，别大意。", "worried", "⚠️");
+      } else {
+        say(pickOne([
+          "消除成功，漂亮！","好样的，继续！","羊群又近了一步！",
+          "稳扎稳打！","这一手很舒服！","小羊开心地蹦了一下！"
+        ]), "happy", pickOne(["⭐","🎉","🌿"]));
+      }
+      renderSlot();
+      return;
+    }
+
+    if (slot.length >= 7) return lose();
+
+    var pairs = pairTypes();
+    var newDanger = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
+    if (newDanger > dangerLevel){
+      sfx.danger();
+      vibrate(newDanger === 2 ? [60,50,60] : 45);
+      toast(newDanger === 2 ? "😱 危险！槽位只剩 1 格" : "⚠️ 槽位只剩 2 格，小心！",
+            newDanger === 2 ? "danger" : "warn", 2100);
+    }
+    dangerLevel = newDanger;
+
+    if (slot.length === 6){
+      if (pairs.length){
+        var need = pairs[0], match = freeOfType(need);
+        if (match.length){
+          say("只剩一格！快点亮着的 " + TYPES[need].e + " 消除！", "worried", "😱");
+          hintTiles([match[0]]);
+        } else {
+          say(noTools() ? "只剩一格，" + TYPES[need].e + " 还埋着，本关无道具可供使用，只能赌啦！" :
+                          "只剩一格，" + TYPES[need].e + " 还埋着，考虑用道具！", "worried", "😱");
+        }
+      } else {
+        say(noTools() ? "只剩一格且没有成对图案，本关无道具可供使用，危险！" :
+                        "只剩一格且没有成对图案，快用道具救命！", "worried", "😱");
+      }
+    } else if (slot.length === 5){
+      if (pairs.length){
+        var need5 = pairs[0], match5 = freeOfType(need5);
+        say(match5.length ? "槽位快满啦，先把 " + TYPES[need5].e + " 凑齐消除！" :
+                            "槽位快满啦，" + TYPES[need5].e + " 还埋在下面…",
+            "worried", "⚠️");
+        if (match5.length) hintTiles([match5[0]]);
+      } else {
+        say("槽位只剩两格，别再乱开新图案啦！", "worried", "⚠️");
+      }
+    } else if (ids.length === 2){
+      var matchPair = freeOfType(type);
+      sfx.pair();
+      if (matchPair.length){
+        say("就差一块 " + TYPES[type].e + "！小羊给你指出来啦。", "happy", "💡");
+        hintTiles([matchPair[0]]);
+      } else {
+        say("一对 " + TYPES[type].e + " 就绪，第三块还埋在下面。", "happy", "👀");
+      }
+    } else if (pairs.length >= 2){
+      say("槽位里有两对在等第三块，优先凑齐它们！", "happy", "💡");
+    } else if (isNearClear()){
+      say("快通关啦，只剩 " + remainingTotal() + " 块！", "excited", "🏁");
+    } else if (slot.length === 1){
+      say("再找两块一样的凑齐它！", "happy", "🌿");
+    } else if (slot.length === 4){
+      say("槽位过半啦，尽量先凑成对的图案。", "worried", "👀");
+    }
+  }
+
+  function burst(el, comboLevel){
+    var r = el.getBoundingClientRect();
+    var colors = ["#ffb03a","#7ec850","#ff7d9c","#5db9f5","#b78ae8","#ffe14d"];
+    var count = 9 + Math.min(comboLevel || 1, 6) * 3;
+    for (var i = 0; i < count; i++){
+      var p = document.createElement("div");
+      var isStar = i % 4 === 0;
+      p.className = "particle" + (isStar ? " star" : "");
+      var size = 5 + Math.random() * 7;
+      if (isStar){
+        p.textContent = pickOne(["✦","⭐","✨"]);
+        p.style.fontSize = (11 + Math.random() * 9) + "px";
+      } else {
+        p.style.width = p.style.height = size + "px";
+        p.style.background = colors[i % colors.length];
+      }
+      p.style.left = (r.left + r.width/2) + "px";
+      p.style.top = (r.top + r.height/2) + "px";
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 36 + Math.random() * (46 + Math.min(comboLevel || 1, 6) * 9);
+      p.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+      p.style.setProperty("--dy", (Math.sin(ang)*dist - 22) + "px");
+      document.body.appendChild(p);
+      setTimeout(function(el2){ return function(){ el2.remove(); }; }(p), 650);
+    }
+  }
+
+  /* ---------- tools ---------- */
+  function promptNoTools(){
+    sfx.bad();
+    vibrate([45,40,45]);
+    toast("🚫 本关无道具可供使用", "danger", 2200);
+    say("本关无道具可供使用，只能靠自己啦！", "worried", "🚫");
+  }
+  document.getElementById("toolMove").addEventListener("click", async function(){
+    if (noTools()){ promptNoTools(); return; }
+    if (lock || over || tools.move <= 0 || slot.length === 0 || holding.length > 0) return;
+    tools.move--;
+    sfx.tool();
+    vibrate(30);
+    resetIdle();
+    holding = slot.splice(0, Math.min(3, slot.length));
+    holding.forEach(function(id){ tiles[id].state = "holding"; });
+    dangerLevel = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
+    toast("📤 已移出暂存，槽位松了口气", "milestone", 1800);
+    say("移出成功！先消除别的，再点暂存块放回。", "happy", "😌");
+    renderAll();
+  });
+
+  document.getElementById("toolUndo").addEventListener("click", function(){
+    if (noTools()){ promptNoTools(); return; }
+    if (lock || over || tools.undo <= 0) return;
+    for (var i = history.length - 1; i >= 0; i--){
+      var t = tiles[history[i]];
+      if (t.state === "slot" || t.state === "holding"){
+        tools.undo--;
+        sfx.tool();
+        slot = slot.filter(function(id){ return id !== t.id; });
+        holding = holding.filter(function(id){ return id !== t.id; });
+        history.splice(i, 1);
+        t.state = "board";
+        dangerLevel = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
+        resetIdle();
+        toast("↩️ 已撤回 " + TYPES[t.type].e, "milestone", 1500);
+        say("撤回成功，刚才那步不算，重新想想。", "happy", "😌");
+        renderAll();
+        return;
+      }
+    }
+  });
+
+  document.getElementById("toolShuffle").addEventListener("click", function(){
+    if (noTools()){ promptNoTools(); return; }
+    if (lock || over || tools.shuffle <= 0) return;
+    var onBoard = tiles.filter(function(t){ return t.state === "board"; });
+    if (onBoard.length < 2) return;
+    tools.shuffle--;
+    sfx.tool();
+    var bag = shuffleArr(onBoard.map(function(t){ return t.type; }));
+    onBoard.forEach(function(t, i){
+      t.type = bag[i];
+      var inner = t.el.querySelector(".tile-inner");
+      inner.textContent = TYPES[t.type].e;
+      inner.style.setProperty("--tbg", TYPES[t.type].bg);
+      inner.style.setProperty("--tedge", TYPES[t.type].edge);
+      t.el.setAttribute("aria-label", "方块 " + TYPES[t.type].e);
+      t.el.classList.remove("flip"); void t.el.offsetWidth; t.el.classList.add("flip");
+    });
+    resetIdle();
+    toast("🔀 洗牌完成，局面焕然一新", "milestone", 1800);
+    var hint = usefulHint();
+    say(hint ? "洗好了！" + hint.msg : "洗牌完成，局面焕然一新！", "excited", "🔀");
+    renderAll();
+    if (hint) hintTiles(hint.tiles);
+  });
+
+  async function returnFromHolding(id){
+    if (lock || over) return;
+    var t = tiles[id];
+    var sameInSlot = slot.filter(function(sid){ return tiles[sid].type === t.type; }).length;
+    if (slot.length >= 7 || (slot.length === 6 && sameInSlot !== 2)){
+      say("槽位快满了，先消除再放回吧！", "worried", "😱");
+      toast("⚠️ 现在放回会把槽位挤爆", "danger", 1800);
+      sfx.bad();
+      vibrate([45,40,45]);
+      return;
+    }
+    lock = true;
+    resetIdle();
+    sfx.pick();
+    holding = holding.filter(function(hid){ return hid !== id; });
+    t.state = "slot";
+    slot.splice(slotInsertIndex(t.type), 0, id);
+    renderAll();
+    await afterSlotChange(t.type);
+    lock = false;
+    renderAll();
+  }
+
+  /* ---------- win / lose ---------- */
+  function showModal(emoji, title, text, buttons){
+    document.getElementById("modalEmoji").textContent = emoji;
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalText").textContent = text;
+    var box = document.getElementById("modalBtns");
+    box.innerHTML = "";
+    buttons.forEach(function(b){
+      var btn = document.createElement("button");
+      btn.className = "btn" + (b.ghost ? " ghost" : "");
+      btn.textContent = b.label;
+      btn.addEventListener("click", function(){
+        overlayEl.classList.remove("show");
+        b.onClick();
+      });
+      box.appendChild(btn);
+    });
+    overlayEl.classList.add("show");
+  }
+
+  function win(){
+    over = true;
+    clearInterval(timerInt);
+    clearTimeout(idleTimer);
+    sfx.win();
+    vibrate([70,60,70,60,160]);
+    setMood("excited", "👑", 60000);
+    toast(level === 6 ? "🩲 惊喜揭晓：灭霸的裤头！最高 " + maxCombo + " 连消" :
+                        "🎉 通关啦！最高 " + maxCombo + " 连消", "milestone", 3000);
+    sheepRain();
+    if (level < 6){
+      var next = level + 1;
+      say("第 " + level + " 关通过！小羊原地起飞！", "excited", "👑");
+      showModal("🎉", "第 " + level + " 关通过！",
+        "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。" +
+        (level === 1 ? "真正的挑战在第二关——据说没几个人能过。" :
+         level === 2 ? "地狱关都拿下了？前面还有噩梦第三关，六种图案同时挤槽位的那种。" :
+         level === 3 ? "噩梦关居然过了……前面是第四关「无人能过」，234 块，而且本关无道具可供使用，你确定？" :
+         level === 4 ? "「无人能过」真被你过了？！前面是第五关「羊山羊海」，540 块八层叠，同样无道具。" :
+                       "540 块都清完了……最后是第六关「千羊绝境」，1002 块十二层叠，无道具，羊群劝你三思。"),
+        [
+          { label:"挑战第 " + next + " 关 🐑", onClick:function(){ startLevel(next); } },
+          { label:"再玩一次第 " + level + " 关", ghost:true, onClick:function(){ startLevel(level); } }
+        ]);
+    } else {
+      say("惊喜揭晓！奖励一条灭霸的裤头！", "excited", "🩲");
+      setTimeout(sheepRain, 900);
+      showModal("🩲", "惊喜揭晓！",
+        "作者小郭给闯关者的惊喜就是——奖励一条灭霸的裤头！🩲「千羊绝境」1002 块、无道具，居然真被你拿下了，这条裤头你穿得理直气壮。用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。快截图留念，裤头已发放！",
+        [
+          { label:"再来一局第六关", onClick:function(){ startLevel(6); } },
+          { label:"回第一关放松一下", ghost:true, onClick:function(){ startLevel(1); } }
+        ]);
+    }
+    renderAll();
+  }
+
+  function lose(){
+    sfx.bad();
+    vibrate([90,60,90]);
+    var canRescue = tools.move > 0 && holding.length === 0;
+    var pct = Math.round(eliminated / total * 100);
+    if (canRescue){
+      say("槽位满了！移出道具能救命。", "worried", "😱");
+      toast("😱 槽位满了，还有救命道具", "danger", 2400);
+      showModal("😱", "槽位满了！",
+        "已经消除了 " + pct + "%。不过你还有一次「移出」道具，可以把 3 块挪到暂存区继续战斗。",
+        [
+          { label:"📤 用移出救命", onClick:async function(){
+              tools.move--;
+              holding = slot.splice(0, 3);
+              holding.forEach(function(id){ tiles[id].state = "holding"; });
+              dangerLevel = 0;
+              toast("📤 救命成功，继续战斗！", "milestone", 2000);
+              say("得救了！先消除别的，再点暂存块放回。", "happy", "😌");
+              renderAll();
+              resetIdle();
+            } },
+          { label:"认输，重新开始", ghost:true, onClick:function(){ startLevel(level); } }
+        ]);
+    } else {
+      over = true;
+      clearInterval(timerInt);
+      clearTimeout(idleTimer);
+      setMood("sad", "💔", 60000);
+      toast(pct >= 90 ? "💔 就差最后 " + remainingTotal() + " 块！" : "🐑 槽位满啦，本局结束", "danger", 2600);
+      say(pct >= 90 ? "就差最后 " + remainingTotal() + " 块，太可惜啦！" :
+          level === 6 ? "千羊绝境，名副其实…" :
+          level === 5 ? "羊山羊海把你淹没了…" :
+          level === 4 ? "都说了无人能过…" :
+          level === 3 ? "噩梦关果然不是闹着玩的…" :
+          level === 2 ? "第二关果然名不虚传…" : "差一点点，再来！", "sad", "💔");
+      showModal("🐑", level >= 4 ? "羊群集体摇头" :
+                      level === 3 ? "羊群集体叹气" :
+                      level === 2 ? "羊群叹了口气" : "就差一点点",
+        "槽位填满了，本局消除了 " + pct + "%（" + eliminated + "/" + total + " 块），最高 " + maxCombo + " 连消，坚持了 " + elapsedText() + "。" +
+        (level === 6 ? "1002 块还无道具，这一关本来就没打算让人过，不服再来？" :
+         level === 5 ? "540 块还无道具，羊山不是一天堆成的，再试一次？" :
+         level === 4 ? "这一关本来就没打算让人过，而且无道具，不服再来？" :
+         level === 3 ? "噩梦关本来就难，再试一次？" :
+         level === 2 ? "第二关本来就难，再试一次？" : "再来一局肯定能过！"),
+        [
+          { label:"再来一局", onClick:function(){ startLevel(level); } },
+          ...(level > 1 ? [{ label:"回第一关热身", ghost:true, onClick:function(){ startLevel(1); } }] : [])
+        ]);
+    }
+    renderAll();
+  }
+
+  function sheepRain(){
+    for (var i = 0; i < 26; i++){
+      var s = document.createElement("div");
+      s.className = "rain";
+      s.textContent = (level === 6 && over ? ["🩲","🐑","🎉","⭐"] : ["🐑","🎉","🌿","⭐"])[i % 4];
+      s.style.left = Math.random() * 96 + "vw";
+      s.style.fontSize = (22 + Math.random() * 26) + "px";
+      s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+      s.style.animationDelay = (Math.random() * 0.9) + "s";
+      document.body.appendChild(s);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(s), 5200);
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function renderBoard(){
+    tiles.forEach(function(t){
+      t.el.classList.toggle("gone", t.state !== "board");
+      if (t.state === "board" && !isCovered(t)){
+        t.el.classList.remove("covered");
+        t.el.classList.add("free");
+        t.el.setAttribute("role", "button");
+        t.el.removeAttribute("aria-hidden");
+        t.el.tabIndex = 0;
+      } else {
+        t.el.classList.toggle("covered", t.state === "board");
+        t.el.classList.remove("free");
+        t.el.removeAttribute("role");
+        t.el.setAttribute("aria-hidden", "true");
+        t.el.tabIndex = -1;
+      }
+    });
+  }
+  function renderSlot(landId){
+    var counts = slotCounts();
+    cells.forEach(function(cell, i){
+      cell.innerHTML = "";
+      cell.classList.toggle("empty", i >= slot.length);
+      if (i < slot.length){
+        var t = tiles[slot[i]];
+        var d = document.createElement("div");
+        d.className = "slot-tile" + (t.id === landId ? " land" : "") + (counts[t.type] === 2 ? " pair" : "");
+        d.textContent = TYPES[t.type].e;
+        d.style.setProperty("--tbg", TYPES[t.type].bg);
+        d.style.setProperty("--tedge", TYPES[t.type].edge);
+        cell.appendChild(d);
+      }
+    });
+    slotbarEl.classList.toggle("warn", slot.length === 5 && !over);
+    slotbarEl.classList.toggle("danger", slot.length >= 6 && !over);
+  }
+  function renderHolding(){
+    holdingEl.classList.toggle("show", holding.length > 0);
+    holdTilesEl.innerHTML = "";
+    holding.forEach(function(id){
+      var t = tiles[id];
+      var b = document.createElement("button");
+      b.className = "hold-tile";
+      b.textContent = TYPES[t.type].e;
+      b.style.setProperty("--tbg", TYPES[t.type].bg);
+      b.style.setProperty("--tedge", TYPES[t.type].edge);
+      b.setAttribute("aria-label", "把暂存的 " + TYPES[t.type].e + " 放回槽位");
+      b.addEventListener("click", function(){ returnFromHolding(id); });
+      holdTilesEl.appendChild(b);
+    });
+  }
+  function renderHUD(){
+    var left = remainingTotal(), pct = Math.round(progressPct());
+    remainEl.textContent = left;
+    barFillEl.style.width = progressPct() + "%";
+    barFillEl.classList.toggle("near", isNearClear());
+    boardCardEl.classList.toggle("endgame", isNearClear() && !over);
+    statusEl.className = "status" + (!over && slot.length >= 6 ? " danger" :
+                                      !over && slot.length === 5 ? " warn" :
+                                      !over && isNearClear() ? " excited" : "");
+    comboEl.textContent = combo >= 2 && Date.now() - lastClearAt < 7000 ?
+      "🔥 " + combo + " 连消" : maxCombo >= 2 ? "最高 " + maxCombo + " 连消" : "等待连消";
+    comboEl.classList.toggle("hot", combo >= 3 && Date.now() - lastClearAt < 7000);
+    sublineEl.textContent = over ? "本局结束 · 最高 " + maxCombo + " 连消" :
+      isNearClear() ? "🏁 只剩 " + left + " 块 · 进度 " + pct + "%" :
+      slot.length >= 6 ? "😱 槽位 " + slot.length + "/7 · 只剩一格" :
+      slot.length === 5 ? "⚠️ 槽位 5/7 · 小心新图案" :
+      "进度 " + pct + "% · 槽位 " + slot.length + "/7 · 消除 " + clears + " 组";
+    document.getElementById("countMove").textContent = noTools() ? "无" : tools.move;
+    document.getElementById("countUndo").textContent = noTools() ? "无" : tools.undo;
+    document.getElementById("countShuffle").textContent = noTools() ? "无" : tools.shuffle;
+    // On no-tool levels the buttons stay clickable so tapping one explains
+    // 本关无道具可供使用 instead of doing nothing.
+    ["toolMove","toolUndo","toolShuffle"].forEach(function(id){
+      document.getElementById(id).classList.toggle("no-tools", noTools());
+    });
+    document.getElementById("toolMove").disabled = !noTools() && (over || tools.move <= 0 || slot.length === 0 || holding.length > 0);
+    var canUndo = history.some(function(id){
+      var s = tiles[id].state; return s === "slot" || s === "holding";
+    });
+    document.getElementById("toolUndo").disabled = !noTools() && (over || tools.undo <= 0 || !canUndo);
+    document.getElementById("toolShuffle").disabled = !noTools() && (over || tools.shuffle <= 0 || boardCount() < 2);
+    var pairs = pairTypes();
+    document.getElementById("toolMove").classList.toggle("urgent",
+      !over && slot.length >= 6 && tools.move > 0 && holding.length === 0);
+    document.getElementById("toolUndo").classList.toggle("urgent",
+      !over && slot.length >= 6 && pairs.length === 0 && tools.undo > 0 && canUndo);
+    document.getElementById("toolShuffle").classList.toggle("urgent",
+      !over && slot.length >= 5 && pairs.length > 0 && freeOfType(pairs[0]).length === 0 && tools.shuffle > 0);
+    refreshMood();
+  }
+  function renderAll(){ renderBoard(); renderSlot(); renderHolding(); renderHUD(); }
+
+  /* ---------- chrome ---------- */
+  for (var lv2 = 1; lv2 <= 6; lv2++){
+    (function(n){
+      document.getElementById("tab" + n).addEventListener("click", function(){
+        if (level !== n) startLevel(n);
+      });
+    })(lv2);
+  }
+  document.getElementById("restartBtn").addEventListener("click", function(){ startLevel(level); });
+  document.getElementById("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn) sfx.tool();
+  });
+
+  startLevel(1);
+})();
+</script>
+</body>
+</html>
