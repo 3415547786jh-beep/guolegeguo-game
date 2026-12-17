@@ -467,7 +467,7 @@
   var total = 0, eliminated = 0, moves = 0;
   var combo = 0, maxCombo = 0, clears = 0, lastClearAt = 0;
   var announced = {}, dangerLevel = 0, moodUntil = 0;
-  var idleTimer = null, idleStep = 0, toastTimer = null;
+  var toastTimer = null;
   var lock = false, over = false, surrendered = false;
   var startAt = null, timerInt = null;
   var soundOn = true, audioCtx = null;
@@ -727,8 +727,8 @@
     });
     total = tiles.length; eliminated = 0; moves = 0;
     combo = 0; maxCombo = 0; clears = 0; lastClearAt = 0;
-    announced = {}; dangerLevel = 0; idleStep = 0; moodUntil = 0;
-    clearTimeout(idleTimer); clearTimeout(toastTimer);
+    announced = {}; dangerLevel = 0; moodUntil = 0;
+    clearTimeout(toastTimer);
     toastEl.classList.remove("show");
     lock = false; over = false; surrendered = false; startAt = null;
     clearInterval(timerInt); timerEl.textContent = "0:00";
@@ -778,11 +778,9 @@
         [
           { label:"开始挑战，冲向惊喜 🎁", onClick:function(){
               toast("🚫 本关无道具可供使用", "danger", 2600);
-              resetIdle(18000);
             } }
         ]);
     } else if (noTools()) toast("🚫 本关无道具可供使用", "danger", 2600);
-    resetIdle(18000);
   }
 
   /* ---------- game logic ---------- */
@@ -850,29 +848,6 @@
       return { tiles:best.tiles.slice(0,3), msg:"这三块 " + TYPES[best.type].e + " 都露在外面，可以一口气拿走！" };
     return { tiles:[best.tiles[0]], msg:"先从亮着的 " + TYPES[best.type].e + " 下手，看看下面藏了什么。" };
   }
-  function resetIdle(ms){
-    clearTimeout(idleTimer);
-    if (over) return;
-    idleTimer = setTimeout(idleNudge, ms || 15000);
-  }
-  function idleNudge(){
-    if (over || overlayEl.classList.contains("show")) return;
-    if (lock){ resetIdle(5000); return; }
-    idleStep++;
-    var hint = usefulHint();
-    if (slot.length >= 6){
-      say("小羊急得直跺脚：槽位只剩一格啦！", "worried", "😱");
-      toast("⚠️ 槽位只剩 1 格", "danger", 1800);
-    } else if (isNearClear()){
-      say("快通关啦，只剩 " + remainingTotal() + " 块，冲鸭！", "excited", "🏁");
-    } else if (hint){
-      say(hint.msg, "happy", "💡");
-      hintTiles(hint.tiles);
-    } else {
-      say(pickOne(["小羊在等你出招…","别慌，先看亮着的图案。","羊群屏住呼吸看着你。"]), "", "👀");
-    }
-    resetIdle(18000);
-  }
   function milestoneFor(prevRemaining, prevPct){
     var left = remainingTotal(), pct = progressPct();
     var remainMarks = [
@@ -937,7 +912,6 @@
     if (slot.length >= 7) return;
     lock = true;
     clearHints();
-    resetIdle();
     startTimer();
     moves++;
     sfx.pick();
@@ -1159,7 +1133,6 @@
     tools.move--;
     sfx.tool();
     vibrate(30);
-    resetIdle();
     holding = slot.splice(0, Math.min(3, slot.length));
     holding.forEach(function(id){ tiles[id].state = "holding"; });
     dangerLevel = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
@@ -1181,7 +1154,6 @@
         history.splice(i, 1);
         t.state = "board";
         dangerLevel = slot.length >= 6 ? 2 : slot.length === 5 ? 1 : 0;
-        resetIdle();
         toast("↩️ 已撤回 " + TYPES[t.type].e, "milestone", 1500);
         say("撤回成功，刚才那步不算，重新想想。", "happy", "😌");
         renderAll();
@@ -1207,7 +1179,6 @@
       t.el.setAttribute("aria-label", "方块 " + TYPES[t.type].e);
       t.el.classList.remove("flip"); void t.el.offsetWidth; t.el.classList.add("flip");
     });
-    resetIdle();
     toast("🔀 洗牌完成，局面焕然一新", "milestone", 1800);
     var hint = usefulHint();
     say(hint ? "洗好了！" + hint.msg : "洗牌完成，局面焕然一新！", "excited", "🔀");
@@ -1227,7 +1198,6 @@
       return;
     }
     lock = true;
-    resetIdle();
     sfx.pick();
     holding = holding.filter(function(hid){ return hid !== id; });
     t.state = "slot";
@@ -1261,7 +1231,6 @@
   function win(){
     over = true;
     clearInterval(timerInt);
-    clearTimeout(idleTimer);
     sfx.win();
     vibrate([70,60,70,60,160]);
     setMood("excited", "👑", 60000);
@@ -1321,14 +1290,12 @@
               toast("📤 救命成功，继续战斗！", "milestone", 2000);
               say("得救了！先消除别的，再点暂存块放回。", "happy", "😌");
               renderAll();
-              resetIdle();
             } },
           { label:"重新开始", ghost:true, onClick:function(){ startLevel(level); } }
         ]);
     } else {
       over = true;
       clearInterval(timerInt);
-      clearTimeout(idleTimer);
       setMood("sad", "💔", 60000);
       toast(pct >= 90 ? "💔 就差最后 " + remainingTotal() + " 块！" : "🐑 槽位满啦，本局结束", "danger", 2600);
       say(pct >= 90 ? "就差最后 " + remainingTotal() + " 块，太可惜啦！" :
