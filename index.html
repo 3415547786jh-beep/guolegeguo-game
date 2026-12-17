@@ -220,6 +220,15 @@
     position:absolute; top:6px; right:8px; background:var(--accent); color:#fff; font-size:11px; font-weight:800;
     min-width:20px; height:20px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 5px;
   }
+  /* surrender */
+  .surrender-row{ display:flex; justify-content:center; padding:2px 0; }
+  .surrender-btn{
+    border:2px dashed rgba(90,120,70,.55); cursor:pointer; font:inherit; font-weight:800; font-size:16px;
+    letter-spacing:2px; color:#4a6b35; background:rgba(255,255,255,.6); border-radius:999px;
+    padding:10px 34px; min-height:48px; box-shadow:0 3px 10px rgba(60,100,40,.16);
+  }
+  .surrender-btn:active:not(:disabled){ transform:translateY(2px) scale(.98); background:rgba(255,255,255,.9); }
+  .surrender-btn:disabled{ opacity:.4; cursor:not-allowed; }
   .howto{ text-align:center; font-size:13px; color:#3f6128; margin:0; line-height:1.6; }
   @media (prefers-color-scheme: dark){ .howto{ color:#cfe8b8; } .holding-label{ color:#2d3a22; } }
 
@@ -362,7 +371,11 @@
     </button>
   </div>
 
-  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。通关第六关还有神秘惊喜等你 🎁</p>
+  <div class="surrender-row">
+    <button class="surrender-btn" id="surrenderBtn" aria-label="我认输，直接通过本关">🏳️ 我认输</button>
+  </div>
+
+  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
@@ -441,7 +454,7 @@
   var combo = 0, maxCombo = 0, clears = 0, lastClearAt = 0;
   var announced = {}, dangerLevel = 0, moodUntil = 0;
   var idleTimer = null, idleStep = 0, toastTimer = null;
-  var lock = false, over = false;
+  var lock = false, over = false, surrendered = false;
   var startAt = null, timerInt = null;
   var soundOn = true, audioCtx = null;
 
@@ -703,7 +716,7 @@
     announced = {}; dangerLevel = 0; idleStep = 0; moodUntil = 0;
     clearTimeout(idleTimer); clearTimeout(toastTimer);
     toastEl.classList.remove("show");
-    lock = false; over = false; startAt = null;
+    lock = false; over = false; surrendered = false; startAt = null;
     clearInterval(timerInt); timerEl.textContent = "0:00";
 
     for (var tn = 1; tn <= 6; tn++){
@@ -1239,12 +1252,16 @@
     vibrate([70,60,70,60,160]);
     setMood("excited", "👑", 60000);
     toast(level === 6 ? "🩲 惊喜揭晓：灭霸的裤头！最高 " + maxCombo + " 连消" :
+          surrendered ? "🏳️ 认输成功，本关通过！" :
                         "🎉 通关啦！最高 " + maxCombo + " 连消", "milestone", 3000);
     sheepRain();
     if (level < 6){
       var next = level + 1;
-      say("第 " + level + " 关通过！小羊原地起飞！", "excited", "👑");
-      showModal("🎉", "第 " + level + " 关通过！",
+      say(surrendered ? "认输也算过关，小羊放你一马！" : "第 " + level + " 关通过！小羊原地起飞！",
+          "excited", surrendered ? "🏳️" : "👑");
+      showModal(surrendered ? "🏳️" : "🎉",
+        surrendered ? "认输通过第 " + level + " 关！" : "第 " + level + " 关通过！",
+        (surrendered ? "你举白旗啦，小羊决定放你过关。" : "") +
         "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。" +
         (level === 1 ? "真正的挑战在第二关——据说没几个人能过。" :
          level === 2 ? "地狱关都拿下了？前面还有噩梦第三关，六种图案同时挤槽位的那种。" :
@@ -1256,10 +1273,13 @@
           { label:"再玩一次第 " + level + " 关", ghost:true, onClick:function(){ startLevel(level); } }
         ]);
     } else {
-      say("惊喜揭晓！奖励一条灭霸的裤头！", "excited", "🩲");
+      say(surrendered ? "认输也算过关，惊喜照样揭晓！" : "惊喜揭晓！奖励一条灭霸的裤头！", "excited", "🩲");
       setTimeout(sheepRain, 900);
       showModal("🩲", "惊喜揭晓！",
-        "作者小郭给闯关者的惊喜就是——奖励一条灭霸的裤头！🩲「千羊绝境」1002 块、无道具，居然真被你拿下了，这条裤头你穿得理直气壮。用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。快截图留念，裤头已发放！",
+        "作者小郭给闯关者的惊喜就是——奖励一条灭霸的裤头！🩲「千羊绝境」1002 块、无道具，" +
+        (surrendered ? "虽然你是举白旗过的关，但裤头照样发放，这条裤头你穿得理直气壮。" :
+                       "居然真被你拿下了，这条裤头你穿得理直气壮。") +
+        "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。快截图留念，裤头已发放！",
         [
           { label:"再来一局第六关", onClick:function(){ startLevel(6); } },
           { label:"回第一关放松一下", ghost:true, onClick:function(){ startLevel(1); } }
@@ -1289,7 +1309,7 @@
               renderAll();
               resetIdle();
             } },
-          { label:"认输，重新开始", ghost:true, onClick:function(){ startLevel(level); } }
+          { label:"重新开始", ghost:true, onClick:function(){ startLevel(level); } }
         ]);
     } else {
       over = true;
@@ -1417,6 +1437,7 @@
     });
     document.getElementById("toolUndo").disabled = !noTools() && (over || tools.undo <= 0 || !canUndo);
     document.getElementById("toolShuffle").disabled = !noTools() && (over || tools.shuffle <= 0 || boardCount() < 2);
+    document.getElementById("surrenderBtn").disabled = over;
     var pairs = pairTypes();
     document.getElementById("toolMove").classList.toggle("urgent",
       !over && slot.length >= 6 && tools.move > 0 && holding.length === 0);
@@ -1437,6 +1458,17 @@
     })(lv2);
   }
   document.getElementById("restartBtn").addEventListener("click", function(){ startLevel(level); });
+  // 举白旗认输：直接通过本关，走正常通关流程（下一关 / 第六关惊喜照常）。
+  document.getElementById("surrenderBtn").addEventListener("click", function(){
+    if (lock || over || overlayEl.classList.contains("show")) return;
+    surrendered = true;
+    clearHints();
+    tiles.forEach(function(t){ t.state = "gone"; });
+    slot = []; holding = [];
+    eliminated = total;
+    dangerLevel = 0;
+    win();
+  });
   document.getElementById("soundBtn").addEventListener("click", function(){
     soundOn = !soundOn;
     this.textContent = soundOn ? "🔊" : "🔇";
