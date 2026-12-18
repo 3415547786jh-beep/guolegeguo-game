@@ -392,7 +392,7 @@
     </button>
   </div>
 
-  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起是原版死局模式：场上经常看不到 3 张一样的牌，第三张埋在下面，这一局可能根本无解，输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
+  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起难度是递进的：开局表面就有现成的三张、顺着消很舒服，越往深处挖新图案越多、第三张埋得越深，越玩越像原版死局，场上慢慢就看不到 3 张一样的了。关卡越往后，这种中途变死局的概率越高，第六关最高。输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
@@ -628,32 +628,46 @@
       layer.forEach(function(p){ pos.push({x:p.x,y:p.y,z:p.z}); });
       below = layer;
     });
-    // From level 2 on this is the original game's dead-end deal: far more
-    // types than the slot can hold (maxOpen well past 7), new types keep
-    // opening while pairs wait for a buried third copy, and nothing
-    // guarantees the deal is solvable at all. The type count rolls within
-    // a range each game, so some deals are dead on arrival and some have
-    // a way through — restarting re-rolls the luck. Levels 4-6 also have
-    // no tools, so the slot has to be managed by hand.
-    var tune = (lv === 6) ? { maxOpen:14, typeMin:27, typeMax:29 } :
-               (lv === 5) ? { maxOpen:13, typeMin:24, typeMax:26 } :
-               (lv === 4) ? { maxOpen:11, typeMin:17, typeMax:19 } :
-               (lv === 3) ? { maxOpen:10, typeMin:16, typeMax:18 } :
-                            { maxOpen:9,  typeMin:15, typeMax:17 };
-    return { cols:cols, rows:rows, pos:pos,
-             maxOpen:tune.maxOpen, newWeight:20, completeWeight:0.25,
-             typeMin:tune.typeMin, typeMax:tune.typeMax, deadly:true };
+    // From level 2 on the difficulty ramps inside the game instead of
+    // being a dead end from the first click: the opening deals only a
+    // few patterns at a time and completes triples readily, so the
+    // surface shows ready-made triples and play flows; as the deal
+    // progresses (rampStart..rampEnd of the tiles) more and more new
+    // patterns open at once while third copies stay buried, until the
+    // board looks like the original game's dead end — no three matching
+    // tiles in sight and a slot full of waiting pairs. Each game also
+    // rolls whether it turns into a full trap (trapChance) or stays
+    // milder; later levels ramp earlier, open more patterns, use more
+    // pattern types, and roll the trap far more often — level 6 is
+    // almost always a trap. Levels 4-6 also have no tools, so the slot
+    // has to be managed by hand.
+    var tune = {
+      2: { rampStart:0.28, rampEnd:0.68, earlyMaxOpen:5, lateMaxOpen:16, mildMaxOpen:6,
+           trapChance:0.70, lateNew:24, lateComplete:0.15, typeMin:22, typeMax:24, ensureTriples:3 },
+      3: { rampStart:0.26, rampEnd:0.66, earlyMaxOpen:5, lateMaxOpen:16, mildMaxOpen:6,
+           trapChance:0.75, lateNew:26, lateComplete:0.12, typeMin:21, typeMax:23, ensureTriples:3 },
+      4: { rampStart:0.24, rampEnd:0.64, earlyMaxOpen:5, lateMaxOpen:17, mildMaxOpen:7,
+           trapChance:0.80, lateNew:28, lateComplete:0.10, typeMin:23, typeMax:25, ensureTriples:4 },
+      5: { rampStart:0.24, rampEnd:0.64, earlyMaxOpen:5, lateMaxOpen:18, mildMaxOpen:7,
+           trapChance:0.85, lateNew:30, lateComplete:0.08, typeMin:27, typeMax:29, ensureTriples:6 },
+      6: { rampStart:0.22, rampEnd:0.62, earlyMaxOpen:4, lateMaxOpen:20, mildMaxOpen:7,
+           trapChance:0.92, lateNew:32, lateComplete:0.08, typeMin:30, typeMax:32, ensureTriples:6 }
+    }[lv];
+    tune.cols = cols; tune.rows = rows; tune.pos = pos; tune.deadly = true;
+    return tune;
   }
 
   function assignTypes(pos, gen){
     // Deal types along a random removal order. Level 1 (deadly:false)
     // simulates the 7-slot bar while dealing, so following the order
-    // always wins. From level 2 (deadly:true) that protection is gone,
-    // like the original game: maxOpen types can be "open" at once, far
-    // more than the slot holds, third copies stay buried under other
-    // tiles, and the surface is capped below so no three matching tiles
-    // are ever visible at the start. Some of these deals cannot be won
-    // at all — a genuine dead end, not just a hard one.
+    // always wins. From level 2 (deadly:true) the deal ramps up as it
+    // goes: early on only a few patterns are "open" at once, triples
+    // complete readily and the slot is protected, so the opening plays
+    // smoothly; later the protection lifts, far more patterns open
+    // than the slot can hold and third copies stay buried, so the
+    // board gradually turns into the original game's dead end. A game
+    // that rolls the trap (trapChance, highest on level 6) ramps to
+    // the full dead-end deal; a milder roll stays survivable.
     // Cover graph via a half-grid spatial hash: coordinates are multiples
     // of 0.5, so anything overlapping a tile sits in its own cell or the
     // 8 neighbouring half-cells. Keeps level 6 (1002 tiles) instant
@@ -665,22 +679,52 @@
     });
     var coverCount = new Array(pos.length).fill(0);
     var covers = pos.map(function(){ return []; });
+    var coverers = pos.map(function(){ return []; });
     pos.forEach(function(p, i){
       for (var dx = -1; dx <= 1; dx++){
         for (var dy = -1; dy <= 1; dy++){
           var cell = byCell[(p.x*2+dx) + "," + (p.y*2+dy)] || [];
           cell.forEach(function(j){
-            if (pos[j].z > p.z){ coverCount[i]++; covers[j].push(i); }
+            if (pos[j].z > p.z){ coverCount[i]++; covers[j].push(i); coverers[i].push(j); }
           });
         }
       }
     });
     var initialCover = coverCount.slice();
+    // Peel depth: 0 for tiles visible at the start, one more than the
+    // deepest tile covering it otherwise. The removal order strongly
+    // prefers shallow tiles, so surface tiles receive early-deal
+    // (friendly) patterns and the deep core receives the late-deal
+    // trap patterns — digging deeper is what turns the game nasty,
+    // instead of lone trap singles sitting on the surface from move 1.
+    var depth = new Array(pos.length).fill(0);
+    var orderWeight = new Array(pos.length).fill(1);
+    if (gen.deadly){
+      pos.map(function(_, i){ return i; })
+        .sort(function(a, b){ return pos[b].z - pos[a].z; })
+        .forEach(function(i){
+          coverers[i].forEach(function(j){
+            if (depth[j] + 1 > depth[i]) depth[i] = depth[j] + 1;
+          });
+        });
+      pos.forEach(function(p, i){
+        orderWeight[i] = Math.exp(-1.1 * depth[i]) * (1 + 0.15 * p.z);
+      });
+    }
     var freeList = [];
     coverCount.forEach(function(c, i){ if (c === 0) freeList.push(i); });
     var order = [];
     while (freeList.length){
-      var fi = Math.floor(Math.random() * freeList.length);
+      var fi;
+      if (gen.deadly){
+        var wSum = 0;
+        freeList.forEach(function(i){ wSum += orderWeight[i]; });
+        var wRoll = Math.random() * wSum;
+        fi = 0;
+        while (fi < freeList.length - 1 && (wRoll -= orderWeight[freeList[fi]]) > 0) fi++;
+      } else {
+        fi = Math.floor(Math.random() * freeList.length);
+      }
       var pick = freeList[fi];
       freeList[fi] = freeList[freeList.length - 1];
       freeList.pop();
@@ -690,8 +734,8 @@
       });
     }
     // This deal uses a random subset of the patterns; how many is rolled
-    // per game (typeMin..typeMax), which is what makes some deals dead
-    // and others merely brutal.
+    // per game (typeMin..typeMax). More pattern types means more new
+    // patterns waiting to ambush the player in the late game.
     var typeCount = gen.typeMin +
       Math.floor(Math.random() * (gen.typeMax - gen.typeMin + 1));
     var subset = shuffleArr(TYPES.map(function(_, i){ return i; }))
@@ -707,15 +751,41 @@
         dealt++;
       }
     }
+    // Does this game turn into a full trap, or stay milder? Later
+    // levels roll the trap far more often (level 6: 92%).
+    var trap = gen.deadly && Math.random() < gen.trapChance;
+    function lerp(a, b, t){ return a + (b - a) * t; }
+    function logLerp(a, b, t){ return Math.exp(lerp(Math.log(a), Math.log(b), t)); }
     var open = {}, openCount = 0, slotSize = 0, seq = [];
     while (seq.length < pos.length){
+      // Phase of the deal: 0 = friendly opening, 1 = full dead-end
+      // deal. Level 1 stays friendly (and slot-safe) throughout.
+      var maxOpen, newWeight, completeWeight, pairWeight, slotSafe;
+      if (!gen.deadly){
+        maxOpen = gen.maxOpen; newWeight = gen.newWeight;
+        completeWeight = gen.completeWeight; pairWeight = 2; slotSafe = true;
+      } else {
+        var progress = seq.length / pos.length;
+        var phase = Math.min(1, Math.max(0,
+          (progress - gen.rampStart) / (gen.rampEnd - gen.rampStart)));
+        phase = phase * phase * (3 - 2 * phase);   // smoothstep
+        maxOpen = Math.round(lerp(gen.earlyMaxOpen,
+          trap ? gen.lateMaxOpen : gen.mildMaxOpen, phase));
+        newWeight = logLerp(0.03, trap ? gen.lateNew : 0.8, phase);
+        completeWeight = logLerp(6, trap ? gen.lateComplete : 3, phase);
+        pairWeight = lerp(3, 1.2, phase);
+        // The opening is dealt slot-safe, like the warm-up; once the
+        // ramp starts that protection is gone and pairs start waiting
+        // on buried third copies.
+        slotSafe = progress < gen.rampStart;
+      }
       var cand = [], weights = [];
       for (var t = 0; t < typeCount; t++){
         if (quota[t] <= 0) continue;
         var c = open[t] || 0;
-        if (c === 0 && openCount >= gen.maxOpen) continue;
-        if (!gen.deadly){
-          // Warm-up only: never deal a sequence the slot cannot survive.
+        if (c === 0 && openCount >= maxOpen) continue;
+        if (slotSafe){
+          // Never deal a sequence the slot cannot survive.
           if (slotSize >= 6 && c !== 2) continue;
           if (slotSize === 5 && c === 0){
             // Landing on 6 is only safe if some open type completes next.
@@ -725,8 +795,15 @@
           }
         }
         cand.push(t);
-        weights.push(c === 0 ? gen.newWeight :
-                     (c === 2 ? gen.completeWeight : 2));
+        weights.push(c === 0 ? newWeight :
+                     (c === 2 ? completeWeight : pairWeight));
+      }
+      if (!cand.length){
+        // Quota corner: only unopened patterns remain but the open cap
+        // blocks them. Relax the cap rather than stall the deal.
+        for (var t2 = 0; t2 < typeCount; t2++){
+          if (quota[t2] > 0){ cand.push(t2); weights.push(1); }
+        }
       }
       var sum = weights.reduce(function(s, w){ return s + w; }, 0);
       var roll = Math.random() * sum, idx = 0;
@@ -741,50 +818,70 @@
     }
     var types = new Array(pos.length);
     order.forEach(function(posIdx, i){ types[posIdx] = subset[seq[i]]; });
-    if (gen.deadly) capVisibleTypes(pos, types, initialCover);
+    if (gen.deadly) ensureVisibleTriples(pos, types, initialCover, gen.ensureTriples);
     return types;
   }
 
-  function capVisibleTypes(pos, types, initialCover){
-    // The original game's signature dead end: looking at the board, no
-    // three tiles match. Swap types between surface and buried tiles
-    // (totals per type stay multiples of 3) until every type shows at
-    // most twice among the initially free tiles, preferring swaps that
-    // surface a brand-new single and bury the spare copy deep. Only
-    // gives up when there are more free tiles than twice the type
-    // count, which the per-level ranges make rare.
+  function ensureVisibleTriples(pos, types, initialCover, want){
+    // The opening should play smoothly, not start as a dead end:
+    // guarantee at least `want` patterns show a ready-made triple among
+    // the initially free tiles. Swap types between surface and buried
+    // tiles (totals per type stay multiples of 3): surface a buried
+    // third copy of a pattern already showing twice, in exchange for
+    // a surface tile whose pattern keeps its triple (>= 4 showing)
+    // or a lone single. The ramped deal usually provides these on
+    // its own; this is the floor that keeps every opening friendly.
     var freeIdx = [], buriedIdx = [];
     initialCover.forEach(function(c, i){
       (c === 0 ? freeIdx : buriedIdx).push(i);
     });
-    for (var guard = 0; guard < 1000; guard++){
+    for (var guard = 0; guard < 200; guard++){
       var visible = {};
       freeIdx.forEach(function(i){
         visible[types[i]] = (visible[types[i]] || 0) + 1;
       });
-      var overType = -1;
-      for (var t in visible){ if (visible[t] > 2){ overType = Number(t); break; } }
-      if (overType === -1) return;
-      var freePos = -1;
-      for (var f = freeIdx.length - 1; f >= 0; f--){
-        if (types[freeIdx[f]] === overType){ freePos = freeIdx[f]; break; }
-      }
-      var best = -1, bestScore = null;
-      buriedIdx.forEach(function(i){
-        var shown = visible[types[i]] || 0;
-        if (shown >= 2) return;
-        // Prefer surfacing a new single, then the deepest buried tile.
-        var score = [shown, pos[i].z, -initialCover[i]];
-        if (!bestScore || score[0] < bestScore[0] ||
-            (score[0] === bestScore[0] && (score[1] < bestScore[1] ||
-             (score[1] === bestScore[1] && score[2] < bestScore[2])))){
-          best = i; bestScore = score;
+      var triples = 0;
+      for (var t in visible){ if (visible[t] >= 3) triples++; }
+      if (triples >= want) return;
+      var pairType = -1;
+      for (var t2 in visible){
+        if (visible[t2] === 2 &&
+            buriedIdx.some(function(i){ return types[i] === Number(t2); })){
+          pairType = Number(t2); break;
         }
+      }
+      if (pairType === -1){
+        // No pair to complete: build one from a visible single first,
+        // the next pass completes it into a triple.
+        for (var t3 in visible){
+          if (visible[t3] === 1 &&
+              buriedIdx.some(function(i){ return types[i] === Number(t3); })){
+            pairType = Number(t3); break;
+          }
+        }
+      }
+      if (pairType === -1) return;
+      // Buried third copy closest to the surface.
+      var src = -1;
+      buriedIdx.forEach(function(i){
+        if (types[i] !== pairType) return;
+        if (src === -1 || pos[i].z > pos[src].z ||
+            (pos[i].z === pos[src].z && initialCover[i] < initialCover[src])) src = i;
       });
-      if (best === -1) return;
-      var tmp = types[freePos];
-      types[freePos] = types[best];
-      types[best] = tmp;
+      var swapOut = -1;
+      for (var f = 0; f < freeIdx.length; f++){
+        if (visible[types[freeIdx[f]]] >= 4){ swapOut = freeIdx[f]; break; }
+      }
+      if (swapOut === -1){
+        var singles = freeIdx.filter(function(i){
+          return visible[types[i]] === 1 && types[i] !== pairType;
+        });
+        if (!singles.length) return;
+        swapOut = singles[Math.floor(Math.random() * singles.length)];
+      }
+      var tmp = types[swapOut];
+      types[swapOut] = types[src];
+      types[src] = tmp;
     }
   }
 
@@ -843,17 +940,17 @@
     });
 
     say(lv === 1 ? "点三块一样的就能消除！" :
-        lv === 2 ? "地狱第二关：129 块，场上看不到 3 张一样的，小心死局…" :
-        lv === 3 ? "噩梦第三关：189 块，第三张全埋着，死局说来就来…" :
-        lv === 4 ? "第四关·无人能过：234 块、无道具，还可能一开局就是死局…" :
-        lv === 5 ? "第五关·羊山羊海：540 块、无道具，经常满场凑不齐三张…" :
-                   "第六关·千羊绝境：无道具、可能死局，通关有神秘惊喜！",
+        lv === 2 ? "地狱第二关：129 块，开局先顺着消，越往后越像死局…" :
+        lv === 3 ? "噩梦第三关：189 块，开局是顺风，后面第三张越埋越深…" :
+        lv === 4 ? "第四关·无人能过：234 块、无道具，玩着玩着就成死局…" :
+        lv === 5 ? "第五关·羊山羊海：540 块、无道具，越往后越凑不齐三张…" :
+                   "第六关·千羊绝境：无道具，开局别被顺风骗了，越往后越像死局！",
         lv === 6 ? "excited" : lv >= 3 ? "worried" : "happy",
         lv === 6 ? "🎁" : lv >= 4 ? "👑" : lv === 3 ? "😱" : "🌿");
     renderAll();
     if (lv === 6){
       showModal("🎁", "神秘惊喜预告",
-        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用，场上经常看不到 3 张一样的牌，这一局甚至可能从一开始就是死局。惊喜就在终点等你——敢不敢冲？",
+        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用。开局表面就有现成的三张，顺着消很舒服——但别高兴太早，越往深处挖新图案越多、第三张埋得越深，这一关中途变成死局的概率是全游戏最高的。惊喜就在终点等你——敢不敢冲？",
         [
           { label:"开始挑战，冲向惊喜 🎁", onClick:function(){
               toast("🚫 本关无道具可供使用", "danger", 2600);
@@ -1337,8 +1434,8 @@
         surrendered ? "认输通过第 " + level + " 关！" : "第 " + level + " 关通过！",
         (surrendered ? "你举白旗啦，小羊决定放你过关。" : "") +
         "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。" +
-        (level === 1 ? "真正的挑战在第二关——原版死局模式，场上看不到三张一样的，据说没几个人能过。" :
-         level === 2 ? "死局都让你盘活了？前面还有噩梦第三关，第三张埋得更深的那种。" :
+        (level === 1 ? "真正的挑战在第二关——开局顺风、越往后越像死局，据说没几个人能过。" :
+         level === 2 ? "后半程的死局都让你盘活了？前面还有噩梦第三关，越往后第三张埋得越深的那种。" :
          level === 3 ? "噩梦关居然过了……前面是第四关「无人能过」，234 块，而且本关无道具可供使用，你确定？" :
          level === 4 ? "「无人能过」真被你过了？！前面是第五关「羊山羊海」，540 块八层叠，同样无道具。" :
                        "540 块都清完了……最后是第六关「千羊绝境」，1002 块十二层叠，无道具，羊群劝你三思。"),
@@ -1398,11 +1495,11 @@
                       level === 3 ? "羊群集体叹气" :
                       level === 2 ? "羊群叹了口气" : "就差一点点",
         "槽位填满了，本局消除了 " + pct + "%（" + eliminated + "/" + total + " 块），最高 " + maxCombo + " 连消，坚持了 " + elapsedText() + "。" +
-        (level === 6 ? "1002 块还无道具，这一局可能从一开始就是死局，场上根本凑不齐三张一样的。重开换一局，说不定有活路？" :
-         level === 5 ? "540 块还无道具，这一局可能开局就是死局。重开换一局碰碰运气？" :
-         level === 4 ? "这一关本来就没打算让人过，而且无道具、还可能开局死局。重开换一局？" :
-         level === 3 ? "噩梦关的死局就是这样，第三张埋着不出来。重开换一局，说不定有活路？" :
-         level === 2 ? "原版死局就是这样：场上看不到三张一样的。这一局可能根本无解，重开换一局？" : "再来一局肯定能过！"),
+        (level === 6 ? "1002 块还无道具，开局明明顺风，越往后越像死局——这一关中途变死局的概率最高。重开换一局，说不定能一路顺到底？" :
+         level === 5 ? "540 块还无道具，开局顺风、后程死局，羊山就是这么埋人的。重开换一局碰碰运气？" :
+         level === 4 ? "这一关本来就没打算让人过，而且无道具，玩着玩着就成死局。重开换一局？" :
+         level === 3 ? "噩梦关就是这样：开局好好的，越往后第三张越埋着不出来。重开换一局，说不定有活路？" :
+         level === 2 ? "这就是递进死局：开局顺着消，越往后场上越看不到三张一样的。重开换一局，说不定这一局不埋伏？" : "再来一局肯定能过！"),
         [
           { label:"再来一局", onClick:function(){ startLevel(level); } },
           ...(level > 1 ? [{ label:"回第一关热身", ghost:true, onClick:function(){ startLevel(1); } }] : [])
