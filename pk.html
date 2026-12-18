@@ -97,7 +97,7 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
 }
 
 #slot{display:flex;gap:4px;background:rgba(90,60,20,.85);border-radius:12px;padding:6px;min-height:58px;width:var(--boardw);margin:0 auto}
-.slotcell{flex:1;aspect-ratio:.82;background:rgba(255,255,255,.16);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid transparent}
+.slotcell{flex:1;aspect-ratio:.87;background:rgba(255,255,255,.16);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid transparent}
 
 .attacks{display:flex;gap:8px;margin:10px auto 0;width:var(--boardw)}
 .attacks button{flex:1;font-size:14px;padding:11px 4px}
@@ -142,12 +142,146 @@ body.shake{animation:bodyshake .45s ease}
 @keyframes flyarc{45%{transform:translateY(-34px) scale(1.14) rotate(-5deg)}}
 #backMenuBtn{padding:8px 14px;font-size:14px;border-radius:999px;min-height:38px}
 </style>
+
+<style data-guo-ui-v2>
+  /* ===== guo-ui-v2 tokens (ui-design skill: deep green + cream tiles) ===== */
+  :root{
+    --bg:#123B2A; --surface:#1B4A35; --surface-2:#22603F; --well:#0B2418;
+    --ink:#F2F7F0; --ink-2:#B9D2C0; --line:rgba(255,255,255,.12);
+    --brand:#FF8A3D; --brand-press:#E8742A; --brand-edge:#B45309; --brand-ink:#2A1602;
+    --accent:#FFC93D; --danger:#FF5A5A; --success:#4ADE80;
+    --r-s:8px; --r-m:14px; --r-l:20px; --r-xl:24px; --r-pill:999px;
+    --sh-1:0 1px 2px rgba(4,20,12,.25),0 2px 8px rgba(4,20,12,.18);
+    --sh-2:0 4px 12px rgba(4,20,12,.30),0 2px 4px rgba(4,20,12,.20);
+    --sh-3:0 16px 40px rgba(4,20,12,.45);
+    --ease-out:cubic-bezier(.2,.9,.25,1); --ease-spring:cubic-bezier(.2,1.6,.4,1);
+  }
+
+  body{ color:var(--ink); min-height:100dvh; font-variant-numeric:tabular-nums;
+    background:radial-gradient(1000px 520px at 85% -10%, rgba(255,201,61,.10), transparent 60%),
+               linear-gradient(180deg,#16452F 0%,#123B2A 46%,#0E2E20 100%); }
+  .wrap{ max-width:520px; padding:12px 16px 24px; }
+  h1{ font-size:28px; font-weight:800; letter-spacing:2px; color:var(--ink); margin:12px 0 4px;
+    text-shadow:0 3px 0 var(--brand-edge), 0 10px 28px rgba(0,0,0,.45); }
+  .badge{ margin:8px 0 16px; }
+  .badge span{ background:var(--accent); color:#4A3200; padding:5px 16px; font-size:13px; letter-spacing:2px;
+    box-shadow:0 3px 0 #B8860B, 0 8px 18px rgba(255,201,61,.25); }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l);
+    padding:20px; box-shadow:var(--sh-1); margin-bottom:16px; }
+  label{ color:var(--ink-2); font-weight:600; font-size:14px; margin:16px 0 8px; }
+  input{ padding:14px 16px; border:1.5px solid var(--line); border-radius:var(--r-m);
+    background:var(--well); color:var(--ink); font-size:16px; min-height:52px;
+    transition:border-color .15s ease, box-shadow .15s ease; }
+  input::placeholder{ color:rgba(185,210,192,.55); }
+  input:focus{ border-color:var(--brand); box-shadow:0 0 0 4px rgba(255,138,61,.18); }
+  button{ border-radius:var(--r-m); padding:14px 20px; min-height:52px; font-size:16px; font-weight:700;
+    background:linear-gradient(180deg,#FF9A52,var(--brand)); color:var(--brand-ink);
+    box-shadow:0 5px 0 var(--brand-edge), var(--sh-1);
+    transition:transform .12s var(--ease-out), box-shadow .12s ease, filter .12s ease, background .15s ease; }
+  button:hover:not(:disabled){ filter:brightness(1.05); transform:translateY(-1px); }
+  button:active:not(:disabled){ transform:translateY(3px) scale(.99); background:var(--brand-press);
+    box-shadow:0 2px 0 var(--brand-edge); }
+  button:disabled{ background:var(--surface-2); color:rgba(185,210,192,.6); box-shadow:none;
+    filter:saturate(.4); opacity:.7; }
+  button.secondary{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line);
+    box-shadow:0 4px 0 rgba(0,0,0,.3); }
+  button.secondary:active{ box-shadow:0 1px 0 rgba(0,0,0,.3); }
+  button.orange{ background:linear-gradient(180deg,#FF9A52,var(--brand)); color:var(--brand-ink);
+    box-shadow:0 5px 0 var(--brand-edge), var(--sh-1); }
+  .code-big{ color:var(--accent); letter-spacing:10px; text-shadow:0 3px 0 rgba(0,0,0,.4),0 12px 28px rgba(0,0,0,.4); }
+  .hint{ color:var(--ink-2); font-size:13px; }
+  .player{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r-m);
+    padding:8px 12px; box-shadow:var(--sh-1); color:var(--ink); }
+  .player.me{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .bar{ height:10px; background:var(--well); border:1px solid var(--line);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.5); }
+  .bar i{ background:linear-gradient(90deg,#2BB673,var(--success) 60%,var(--accent)); }
+  #board{ background:linear-gradient(165deg,#1E5239,var(--surface));
+    border:1px solid var(--line); border-radius:var(--r-xl); margin:8px auto;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), var(--sh-2); }
+  #slot{ background:var(--well); border:1px solid rgba(255,255,255,.16); border-radius:16px;
+    padding:8px; gap:6px; box-shadow:inset 0 2px 8px rgba(0,0,0,.45), var(--sh-1); }
+  .slotcell{ background:rgba(255,255,255,.04); border:1.5px dashed rgba(255,255,255,.22);
+    border-radius:12px; box-shadow:inset 0 2px 6px rgba(0,0,0,.4); }
+  .slotcell.filled{ border-style:solid; border-color:transparent; }
+  #energyLine{ color:var(--accent); font-size:16px; font-weight:800; margin-top:12px; }
+  .attacks{ gap:8px; margin-top:12px; }
+  .attacks button{ font-size:15px; padding:12px 4px; min-height:52px; border-radius:16px;
+    background:var(--surface-2); color:var(--ink-2); box-shadow:0 4px 0 rgba(0,0,0,.3); }
+  .attacks button:disabled{ background:var(--surface); color:rgba(185,210,192,.55); opacity:1; filter:none; }
+  .attacks button.ready{ background:linear-gradient(180deg,#FF9A52,var(--brand)); color:var(--brand-ink);
+    animation:energyglow2 .8s ease-in-out infinite alternate; }
+  @keyframes energyglow2{ from{ box-shadow:0 5px 0 var(--brand-edge),0 0 4px rgba(255,201,61,.35); }
+    to{ box-shadow:0 5px 0 var(--brand-edge),0 0 22px rgba(255,201,61,.9); filter:brightness(1.12); } }
+  #toast{ background:rgba(11,36,24,.96); border:1px solid var(--line); box-shadow:var(--sh-2); padding:12px 20px; }
+  #countdown{ color:var(--brand); text-shadow:0 4px 0 rgba(0,0,0,.4),0 16px 40px rgba(255,138,61,.45); }
+  #freeze{ background:rgba(70,150,220,.30); }
+  .rank-row{ border-bottom:1px dashed var(--line); padding:12px 4px; color:var(--ink); }
+  #caiji{ color:var(--danger); } #winner{ color:var(--accent); }
+  #backMenuBtn,#soundBtn{ border-radius:var(--r-pill); padding:10px 16px; min-height:44px; font-size:14px; }
+</style>
+
+<style data-guo-glass>
+  :root{
+    --glass-bg:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 42%, rgba(255,255,255,.10));
+    --glass-edge:rgba(255,255,255,.28);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.08),
+                   0 12px 32px rgba(4,20,12,.28);
+  }
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .glass, .mode-btn, .status, .training-hud, .modal, .rename-modal, .rank-card,
+    .menu-name, .back-btn, .iconbtn, .mode-label, .tabs, .tool, .card, .player{
+      background:var(--glass-bg);
+      -webkit-backdrop-filter:blur(14px) saturate(1.5);
+      backdrop-filter:blur(14px) saturate(1.5);
+      border:1px solid var(--glass-edge);
+      box-shadow:var(--glass-shadow);
+    }
+    .mode-btn:hover, .menu-name:hover, .tool:hover:not(:disabled){
+      background:linear-gradient(150deg, rgba(255,255,255,.22), rgba(255,255,255,.09) 42%, rgba(255,255,255,.14));
+    }
+    .btn, button.orange, .rank-name-row button{
+      background:linear-gradient(160deg, rgba(255,178,110,.95), rgba(255,138,61,.88) 55%, rgba(232,116,42,.92));
+      border:1px solid rgba(255,255,255,.35);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 5px 0 var(--brand-edge), 0 14px 28px rgba(232,116,42,.30);
+    }
+    .author-badge, .badge span{
+      background:linear-gradient(160deg, rgba(255,224,130,.95), rgba(255,201,61,.88));
+      border:1px solid rgba(255,255,255,.4);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 3px 0 #B8860B, 0 10px 22px rgba(255,201,61,.22);
+    }
+    .overlay, #renameOverlay{ -webkit-backdrop-filter:blur(6px) saturate(1.3); backdrop-filter:blur(6px) saturate(1.3); }
+  }
+  .mode-btn, .rank-card, .card{ border-radius:26px; }
+  .modal, .rename-modal{ border-radius:30px; }
+  .status, .training-hud, .player{ border-radius:22px; }
+  @media (prefers-reduced-motion: reduce){
+    .glass, .mode-btn, .status, .modal{ transition:none !important; }
+  }
+
+  /* Liquid Glass accents: frosted cards/buttons, solid board & tiles */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .card,.player{
+      background:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 45%, rgba(255,255,255,.06)),
+        rgba(27,74,53,.52);
+      -webkit-backdrop-filter:blur(16px) saturate(165%); backdrop-filter:blur(16px) saturate(165%);
+      border:1px solid rgba(255,255,255,.20); border-radius:24px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 14px 32px rgba(0,0,0,.28);
+    }
+    button.secondary{
+      background:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 55%), rgba(27,74,53,.5);
+      -webkit-backdrop-filter:blur(12px) saturate(160%); backdrop-filter:blur(12px) saturate(160%);
+      border:1px solid rgba(255,255,255,.20);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 rgba(0,0,0,.24);
+    }
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar"><button id="backMenuBtn" class="secondary">⬅️ 返回主菜单</button><button id="soundBtn" class="secondary" aria-label="开关音效">🔊</button></div>
-  <h1>⚔️ 郭了个郭·联机对决</h1>
-  <div class="badge"><span>✍️ 作者小郭</span></div>
+  <div class="topbar"><button id="backMenuBtn" class="secondary">返回主菜单</button><button id="soundBtn" class="secondary" aria-label="开关音效">🔊</button></div>
+  <h1>郭了个郭·联机对决</h1>
+  <div class="badge"><span>作者小郭</span></div>
 
   <div id="home" class="card">
     <div class="hint">2–4 人开房，同一副牌同时开打<br>先清完的人赢，消除攒能量还能使坏 😈</div>
@@ -229,7 +363,8 @@ let reconnectTimer=null,intentionalClose=false;
 let prevRemaining={},dangerWarned={};
 
 const randNames=["奶虫","小郭","牌神","三消王","夜宵侠","校园跑将","灭霸","狐狸"];
-$("nameInput").value=randNames[Math.floor(Math.random()*randNames.length)]+Math.floor(10+Math.random()*90);
+try{$("nameInput").value=localStorage.getItem("guo-rank-name")||"";}catch(e){}
+if(!$("nameInput").value)$("nameInput").value=randNames[Math.floor(Math.random()*randNames.length)]+Math.floor(10+Math.random()*90);
 const urlRoom=new URLSearchParams(location.search).get("room");
 if(urlRoom)$("codeInput").value=urlRoom.toUpperCase().slice(0,4);
 
@@ -241,14 +376,23 @@ function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");
    the countdown timer (not a gesture) and never called resume(), so the
    browser kept it suspended and every later click stayed silent. Now the
    context is created/resumed inside pointerdown/keydown handlers. */
-let soundOn=true;try{soundOn=localStorage.getItem("guo-sound")!=="0";}catch(e){}
+/* volume levels: 2 = loud (default), 1 = medium, 0 = mute */
+let volLevel=2;
+try{const _v=localStorage.getItem("guo-vol");
+  if(_v!==null){const _n=parseInt(_v,10);volLevel=isNaN(_n)?2:Math.max(0,Math.min(2,_n));}
+  else if(localStorage.getItem("guo-sound")==="0")volLevel=0;}catch(e){}
+let soundOn=volLevel>0;
+const volGain=()=>volLevel===2?1.6:volLevel===1?.9:0;
+const volIcon=()=>volLevel===2?"🔊":volLevel===1?"🔉":"🔇";
 let audioCtx=null,masterGain=null;
 function ensureAudio(){
   try{
     if(!audioCtx){
       audioCtx=new(window.AudioContext||window.webkitAudioContext)();
       const comp=audioCtx.createDynamicsCompressor();
-      masterGain=audioCtx.createGain();masterGain.gain.value=.9;
+      comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=12;
+      comp.attack.value=.002;comp.release.value=.18;
+      masterGain=audioCtx.createGain();masterGain.gain.value=volGain();
       masterGain.connect(comp);comp.connect(audioCtx.destination);
     }
     if(audioCtx.state==="suspended")audioCtx.resume();
@@ -283,12 +427,12 @@ function clickNoise(vol,delay){
   }catch(e){}
 }
 const sfx={
-  button(){clickNoise(.14);tone(660,.07,"triangle",.1);},
-  pick(){clickNoise(.3);tone(880,.06,"triangle",.14,0,1320);},
-  land(){clickNoise(.16);tone(420,.07,"sine",.16,0,300);},
+  button(){clickNoise(.22);tone(660,.07,"triangle",.16);},
+  pick(){clickNoise(.45);tone(880,.06,"triangle",.24,0,1320);},
+  land(){clickNoise(.26);tone(420,.07,"sine",.26,0,300);},
   clear(combo){const lift=Math.min(combo||1,7)*60;
-    clickNoise(.2);tone(700+lift,.12,"triangle",.18);
-    tone(940+lift,.12,"triangle",.18,.06);tone(1260+lift,.24,"triangle",.2,.12);
+    clickNoise(.32);tone(700+lift,.12,"triangle",.27);
+    tone(940+lift,.12,"triangle",.27,.06);tone(1260+lift,.24,"triangle",.3,.12);
     if((combo||1)>=2)tone(1580+lift,.28,"triangle",.18,.19);
     if((combo||1)>=3)tone(1900+lift,.32,"triangle",.16,.26);},
   attack(kind){if(kind==="freeze"){tone(1560,.35,"sine",.16,0,520);tone(2090,.3,"sine",.1,.05,700);}
@@ -305,11 +449,13 @@ const sfx={
   lose(){tone(392,.3,"sawtooth",.1,0,330);tone(311,.45,"sawtooth",.1,.22,196);}
 };
 function beep(f,d){tone(f,d||.15,"triangle",.16);}
-$("soundBtn").textContent=soundOn?"🔊":"🔇";
-$("soundBtn").onclick=()=>{soundOn=!soundOn;
-  try{localStorage.setItem("guo-sound",soundOn?"1":"0");}catch(e){}
-  $("soundBtn").textContent=soundOn?"🔊":"🔇";
-  if(soundOn){ensureAudio();sfx.button();}toast(soundOn?"🔊 音效开":"🔇 音效关");};
+$("soundBtn").textContent=volIcon();
+$("soundBtn").onclick=()=>{volLevel=(volLevel+2)%3;soundOn=volLevel>0;
+  try{localStorage.setItem("guo-vol",String(volLevel));
+      localStorage.setItem("guo-sound",soundOn?"1":"0");}catch(e){}
+  $("soundBtn").textContent=volIcon();
+  if(soundOn){ensureAudio();if(masterGain)masterGain.gain.value=volGain();sfx.pick();}
+  toast(volLevel===2?"🔊 音量：大":volLevel===1?"🔉 音量：中":"🔇 已静音");};
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("button");
   if(b&&b.id!=="soundBtn"&&!b.dataset.attack)sfx.button();});
@@ -482,7 +628,7 @@ function renderBoard(){
     const d=document.createElement("div");d.className="tile"+(isCovered(t)?" covered":"");
     const ty=TYPES[t.type];
     d.style.left=(t.x/COLS*100)+"%";d.style.top=(t.y/(ROWS+0.4)*100)+"%";
-    d.style.width=(100/COLS*0.96)+"%";d.style.aspectRatio="0.86";
+    d.style.width=(100/COLS*0.96)+"%";d.style.aspectRatio="0.87";
     d.style.setProperty("--tbg",ty.bg);d.style.setProperty("--tedge",ty.edge);d.style.setProperty("--depth",t.z);
     d.style.fontSize="7.8cqw";d.style.zIndex=t.z+1;
     d.textContent=ty.e;
@@ -668,7 +814,7 @@ async function connect(){
          <span>${r.status==="finished"?"清完🏆":r.status==="dead"?"出局💥":"剩"+r.remaining+"张"}</span></div>`).join("")
         +`<div class="hint" style="margin-top:6px">冠军：${escapeHtml(winner?winner.name:"")} · ✍️ 作者小郭</div>`;
       $("rematchBtn").disabled=false;$("rematchBtn").textContent="🔁 再来一局（全员点就开）";
-      show("result");if(mine&&mine.rank===1){sfx.win();confetti();}else sfx.lose();
+      show("result");if(mine&&mine.rank===1){sfx.win();confetti();submitVersusRank();}else sfx.lose();
     }
   };
   ws.onclose=()=>{
@@ -710,6 +856,30 @@ $("backMenuBtn").onclick=()=>{
   if(ws){try{ws.close();}catch(e){}}
   location.href="https://xiaoguogame.github.io/guo/";
 };
+
+/* leaderboard: versus win auto-submit (silent on failure) */
+function submitVersusRank(){
+  try{
+    let wins=parseInt(localStorage.getItem("guo-versus-wins")||"0",10)||0;
+    wins++;localStorage.setItem("guo-versus-wins",String(wins));
+    let best={};try{best=JSON.parse(localStorage.getItem("guo-rank-best")||"{}");}catch(e){}
+    best.versusWins=Math.max(best.versusWins||0,wins);
+    localStorage.setItem("guo-rank-best",JSON.stringify(best));
+    const name=($("nameInput").value||"").trim().slice(0,12);
+    if(name)localStorage.setItem("guo-rank-name",name);
+    if(!name)return;
+    let id=localStorage.getItem("guo-device-id");
+    if(!id){id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      localStorage.setItem("guo-device-id",id);}
+    resolveHost().then(host=>{
+      if(!host)return;
+      return fetch("https://"+host+"/rank/submit",{method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name,deviceId:id,singleLevel:best.singleLevel||0,
+          grindStage:best.grindStage||0,grindLevel:best.grindLevel||0,versusWins:best.versusWins})});
+    }).catch(()=>{});
+  }catch(e){}
+}
 </script>
 </body>
 </html>
