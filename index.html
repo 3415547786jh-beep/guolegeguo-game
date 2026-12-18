@@ -445,7 +445,9 @@
     position:fixed; z-index:60; pointer-events:none; border-radius:20%;
     display:flex; align-items:center; justify-content:center; line-height:1;
     transition:left .24s cubic-bezier(.3,.7,.4,1), top .24s cubic-bezier(.3,.7,.4,1), width .24s ease, height .24s ease, font-size .24s ease;
+    animation:flyarc .26s ease;
   }
+  @keyframes flyarc{ 45%{ transform:translateY(-36px) scale(1.15) rotate(-5deg); } }
   .particle{ position:fixed; z-index:61; pointer-events:none; border-radius:50%; animation:burst .55s ease-out forwards; }
   @keyframes burst{ to{ transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0; } }
   .rain{ position:fixed; top:-48px; z-index:70; pointer-events:none; animation:fall linear forwards; }
@@ -463,6 +465,14 @@
     animation:floatup 1.05s ease-out forwards;
   }
   .float-text.combo{ font-size:34px; color:#ffe14d; text-shadow:0 2px 0 #e5484d, 0 5px 16px rgba(0,0,0,.4); }
+  .combo-pop{ position:fixed; left:50%; top:32%; z-index:72; pointer-events:none; font-weight:900;
+    font-size:54px; color:#ffe14d; white-space:nowrap;
+    text-shadow:0 3px 0 #e5484d, 0 8px 24px rgba(0,0,0,.45);
+    animation:combopop .95s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes combopop{ 0%{opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-6deg);}
+    25%{opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(2deg);}
+    45%{transform:translate(-50%,-50%) scale(1) rotate(0);}
+    100%{opacity:0; transform:translate(-50%,-135%) scale(1.02);} }
   @keyframes floatup{
     0%{ opacity:0; transform:translate(-50%,-35%) scale(.65) rotate(-3deg); }
     22%{ opacity:1; transform:translate(-50%,-65%) scale(1.14) rotate(2deg); }
@@ -787,7 +797,8 @@
   var toastTimer = null;
   var lock = false, over = false, surrendered = false;
   var startAt = null, timerInt = null;
-  var soundOn = true, audioCtx = null;
+  var soundOn = true, audioCtx = null, masterGain = null;
+  try{ soundOn = localStorage.getItem("guo-sound") !== "0"; }catch(e){}
 
   function shuffleArr(a){
     for (var i = a.length - 1; i > 0; i--){
@@ -851,38 +862,80 @@
     setTimeout(function(){ el.remove(); }, 600);
   }
 
-  /* ---------- sound ---------- */
-  function beep(freq, dur, type, vol, delay){
-    if (!soundOn) return;
+  /* ---------- sound: WebAudio synth, unlocked on first user gesture ----------
+     Browsers keep an AudioContext created outside a gesture suspended;
+     creating/resuming it inside pointerdown/keydown keeps clicks audible. */
+  function ensureAudio(){
     try{
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var comp = audioCtx.createDynamicsCompressor();
+        masterGain = audioCtx.createGain(); masterGain.gain.value = 0.95;
+        masterGain.connect(comp); comp.connect(audioCtx.destination);
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var t = audioCtx.currentTime + (delay || 0);
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || "sine"; o.frequency.value = freq;
-      g.gain.setValueAtTime(vol || 0.12, t);
+    }catch(e){}
+    return audioCtx;
+  }
+  ["pointerdown","touchstart","keydown"].forEach(function(ev){
+    document.addEventListener(ev, function(){ if (soundOn) ensureAudio(); }, { passive:true });
+  });
+  function beep(freq, dur, type, vol, delay, slideTo){
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    try{
+      var t = ctx.currentTime + (delay || 0);
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.16, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(t); o.stop(t + dur + 0.02);
     }catch(e){}
   }
+  function clickNoise(vol, delay){
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    try{
+      var t = ctx.currentTime + (delay || 0);
+      var len = Math.floor(ctx.sampleRate * 0.035);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * (1 - i/len);
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1800;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(vol || 0.25, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      src.connect(f); f.connect(g); g.connect(masterGain); src.start(t);
+    }catch(e){}
+  }
+  function comboPop(text){
+    var el = document.createElement("div");
+    el.className = "combo-pop"; el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1000);
+  }
   var sfx = {
-    pick: function(){ beep(620, .09, "triangle", .1); },
-    land: function(){ beep(340, .07, "sine", .1); },
+    button: function(){ clickNoise(.14); beep(660, .07, "triangle", .1); },
+    pick: function(){ clickNoise(.3); beep(880, .06, "triangle", .15, 0, 1320); },
+    land: function(){ clickNoise(.16); beep(420, .07, "sine", .17, 0, 300); },
     pair: function(){ beep(880,.1,"triangle",.11); beep(1175,.14,"triangle",.11,.07); },
     clear: function(comboLevel){
-      var lift = Math.min(comboLevel || 1, 7) * 55;
-      beep(700 + lift,.12,"triangle",.13);
-      beep(920 + lift,.12,"triangle",.13,.07);
-      beep(1240 + lift,.22,"triangle",.14,.14);
-      if ((comboLevel || 1) >= 3) beep(1560 + lift,.26,"triangle",.13,.22);
+      var lift = Math.min(comboLevel || 1, 7) * 60;
+      clickNoise(.2);
+      beep(700 + lift,.12,"triangle",.18);
+      beep(940 + lift,.12,"triangle",.18,.06);
+      beep(1260 + lift,.24,"triangle",.2,.12);
+      if ((comboLevel || 1) >= 2) beep(1580 + lift,.28,"triangle",.18,.19);
+      if ((comboLevel || 1) >= 3) beep(1900 + lift,.32,"triangle",.16,.26);
     },
     milestone: function(){ [659,784,988,1319].forEach(function(f,i){ beep(f,.16,"triangle",.12,i*.08); }); },
     near: function(){ [784,988,1175,1568].forEach(function(f,i){ beep(f,.15,"triangle",.12,i*.07); }); },
     danger: function(){ beep(440,.13,"square",.045); beep(440,.13,"square",.045,.16); },
     tool: function(){ beep(520,.1,"triangle",.1); beep(780,.14,"triangle",.1,.08); },
     bad: function(){ beep(196,.25,"sawtooth",.06); beep(147,.35,"sawtooth",.06,.12); },
-    win: function(){ [523,659,784,1047,1319].forEach(function(f,i){ beep(f,.22,"triangle",.14,i*.11); }); }
+    win: function(){ [523,659,784,1047,1319,1568].forEach(function(f,i){ beep(f,.26,"triangle",.2,i*.11); }); }
   };
 
   /* ---------- level generation ---------- */
@@ -1591,6 +1644,7 @@
         var cy = centers.reduce(function(s,c){ return s + c.y; }, 0) / centers.length;
         ringAt(cx, cy);
         floatText(combo >= 2 ? "🔥 " + combo + " 连消！" : "+3", cx, cy - 8, combo >= 2 ? "combo" : "");
+        if (combo >= 2) comboPop("🔥 连消 x" + combo + "！");
       }
       slotbarEl.classList.add("flash");
       setTimeout(function(){ slotbarEl.classList.remove("flash"); }, 260);
@@ -2121,10 +2175,17 @@
     dangerLevel = 0;
     win();
   });
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
   document.getElementById("soundBtn").addEventListener("click", function(){
     soundOn = !soundOn;
+    try{ localStorage.setItem("guo-sound", soundOn ? "1" : "0"); }catch(e){}
     this.textContent = soundOn ? "🔊" : "🔇";
-    if (soundOn) sfx.tool();
+    if (soundOn){ ensureAudio(); sfx.button(); }
+    toast(soundOn ? "🔊 音效开" : "🔇 音效关", "", 1200);
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("button, .mode-btn");
+    if (b && b.id !== "soundBtn") sfx.button();
   });
 
   /* ---------- boot: brand loading screen, then the main menu ---------- */

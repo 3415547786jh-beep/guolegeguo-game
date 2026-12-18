@@ -111,13 +111,41 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
 #caiji{text-align:center;font-size:40px;font-weight:900;color:#ff3d68;margin:10px 0;display:none}
 #winner{text-align:center;font-size:30px;font-weight:900;color:#f59e0b;margin:10px 0;display:none}
 .hidden{display:none!important}
-.topbar{display:flex;justify-content:flex-start;margin-bottom:2px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+#soundBtn{padding:8px 14px;font-size:16px;border-radius:999px;min-height:38px}
+/* ---- juice: particles / combo pop / hurt / confetti / energy glow ---- */
+.particle{position:fixed;z-index:61;pointer-events:none;border-radius:50%;animation:pburst .6s ease-out forwards}
+.particle.star{background:transparent!important;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+@keyframes pburst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.combo-pop{position:fixed;left:50%;top:34%;z-index:72;pointer-events:none;font-weight:900;font-size:52px;color:#ffe14d;
+  text-shadow:0 3px 0 #e5484d,0 8px 24px rgba(0,0,0,.45);white-space:nowrap;animation:combopop .95s cubic-bezier(.2,1.4,.4,1) forwards}
+.combo-pop.overtake{color:#7CFC9A;text-shadow:0 3px 0 #2d6a1e,0 8px 24px rgba(0,0,0,.45);font-size:44px}
+@keyframes combopop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-6deg)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(2deg)}
+  45%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  100%{opacity:0;transform:translate(-50%,-130%) scale(1.02)}}
+.hurt-flash{position:fixed;inset:0;z-index:65;pointer-events:none;box-shadow:inset 0 0 0 6px rgba(229,72,77,.9),inset 0 0 60px rgba(229,72,77,.55);animation:hurtfade .55s ease-out forwards}
+@keyframes hurtfade{to{opacity:0}}
+body.shake{animation:bodyshake .45s ease}
+@keyframes bodyshake{15%{transform:translateX(-7px) rotate(-.4deg)}35%{transform:translateX(6px)}55%{transform:translateX(-4px) rotate(.3deg)}75%{transform:translateX(3px)}}
+.attacks button.ready{animation:energyglow .8s ease-in-out infinite alternate}
+@keyframes energyglow{from{box-shadow:0 3px 0 #3d7d1d,0 0 4px rgba(255,209,26,.4)}
+  to{box-shadow:0 3px 0 #3d7d1d,0 0 20px rgba(255,209,26,.95);filter:brightness(1.12)}}
+.player.danger{animation:dangerpulse .7s ease-in-out infinite alternate}
+@keyframes dangerpulse{from{outline:2px solid rgba(229,72,77,.35)}to{outline:3px solid rgba(229,72,77,.95)}}
+.confetti{position:fixed;top:-40px;z-index:70;pointer-events:none;animation:confall linear forwards}
+@keyframes confall{to{transform:translateY(112dvh) rotate(340deg)}}
+.fly-tile{position:fixed;z-index:60;pointer-events:none;border-radius:18%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#fff,var(--tbg,#fff8e7));box-shadow:0 6px 14px rgba(43,66,24,.4);
+  transition:left .24s cubic-bezier(.3,.7,.4,1),top .24s cubic-bezier(.3,.7,.4,1),width .24s ease,height .24s ease,font-size .24s ease;
+  animation:flyarc .26s ease}
+@keyframes flyarc{45%{transform:translateY(-34px) scale(1.14) rotate(-5deg)}}
 #backMenuBtn{padding:8px 14px;font-size:14px;border-radius:999px;min-height:38px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar"><button id="backMenuBtn" class="secondary">⬅️ 返回主菜单</button></div>
+  <div class="topbar"><button id="backMenuBtn" class="secondary">⬅️ 返回主菜单</button><button id="soundBtn" class="secondary" aria-label="开关音效">🔊</button></div>
   <h1>⚔️ 郭了个郭·联机对决</h1>
   <div class="badge"><span>✍️ 作者小郭</span></div>
 
@@ -198,6 +226,7 @@ let ws=null,myPid=null,roomCode=null,isHost=false,players=[],roomState="home";
 let tiles=[],slot=[],clears=0,energyEarned=0,combo=0,lastClearAt=0;
 let playing=false,locked=true,freezeUntil=0,myEnergy=0,attackCooldownUntil=0;
 let reconnectTimer=null,intentionalClose=false;
+let prevRemaining={},dangerWarned={};
 
 const randNames=["奶虫","小郭","牌神","三消王","夜宵侠","校园跑将","灭霸","狐狸"];
 $("nameInput").value=randNames[Math.floor(Math.random()*randNames.length)]+Math.floor(10+Math.random()*90);
@@ -207,10 +236,139 @@ if(urlRoom)$("codeInput").value=urlRoom.toUpperCase().slice(0,4);
 let toastTimer=null;
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
-function beep(f,d){try{const ctx=beep.ctx||(beep.ctx=new(window.AudioContext||window.webkitAudioContext)());
-  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
-  g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+(d||.15));
-  o.start();o.stop(ctx.currentTime+(d||.15));}catch(e){}}
+/* ---------- sound: WebAudio synth, unlocked on first user gesture ----------
+   Root cause of "no sound": the old beep() created the AudioContext from
+   the countdown timer (not a gesture) and never called resume(), so the
+   browser kept it suspended and every later click stayed silent. Now the
+   context is created/resumed inside pointerdown/keydown handlers. */
+let soundOn=true;try{soundOn=localStorage.getItem("guo-sound")!=="0";}catch(e){}
+let audioCtx=null,masterGain=null;
+function ensureAudio(){
+  try{
+    if(!audioCtx){
+      audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+      const comp=audioCtx.createDynamicsCompressor();
+      masterGain=audioCtx.createGain();masterGain.gain.value=.9;
+      masterGain.connect(comp);comp.connect(audioCtx.destination);
+    }
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+  return audioCtx;
+}
+["pointerdown","touchstart","keydown"].forEach(ev=>
+  document.addEventListener(ev,()=>{if(soundOn)ensureAudio();},{passive:true}));
+function tone(freq,dur,type,vol,delay,slideTo){
+  if(!soundOn)return;const ctx=ensureAudio();if(!ctx)return;
+  try{
+    const t=ctx.currentTime+(delay||0);
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||"triangle";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||.16,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function clickNoise(vol,delay){
+  if(!soundOn)return;const ctx=ensureAudio();if(!ctx)return;
+  try{
+    const t=ctx.currentTime+(delay||0),len=Math.floor(ctx.sampleRate*.035);
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=1800;
+    const g=ctx.createGain();g.gain.setValueAtTime(vol||.25,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+.04);
+    src.connect(f);f.connect(g);g.connect(masterGain);src.start(t);
+  }catch(e){}
+}
+const sfx={
+  button(){clickNoise(.14);tone(660,.07,"triangle",.1);},
+  pick(){clickNoise(.3);tone(880,.06,"triangle",.14,0,1320);},
+  land(){clickNoise(.16);tone(420,.07,"sine",.16,0,300);},
+  clear(combo){const lift=Math.min(combo||1,7)*60;
+    clickNoise(.2);tone(700+lift,.12,"triangle",.18);
+    tone(940+lift,.12,"triangle",.18,.06);tone(1260+lift,.24,"triangle",.2,.12);
+    if((combo||1)>=2)tone(1580+lift,.28,"triangle",.18,.19);
+    if((combo||1)>=3)tone(1900+lift,.32,"triangle",.16,.26);},
+  attack(kind){if(kind==="freeze"){tone(1560,.35,"sine",.16,0,520);tone(2090,.3,"sine",.1,.05,700);}
+    else if(kind==="shuffle"){tone(500,.3,"sawtooth",.07,0,1400);}
+    else{tone(300,.22,"square",.1,0,90);clickNoise(.2,.02);}},
+  hurt(kind){if(kind==="freeze"){tone(1240,.4,"sine",.18,0,420);tone(1860,.35,"sine",.1,.06,620);}
+    else if(kind==="shuffle"){tone(1200,.32,"sawtooth",.08,0,380);}
+    else{tone(220,.3,"sawtooth",.16,0,110);clickNoise(.28);}},
+  overtake(){[784,988,1319].forEach((f,i)=>tone(f,.16,"triangle",.18,i*.07));},
+  danger(){tone(440,.13,"square",.09);tone(440,.13,"square",.09,.16);},
+  count(){tone(660,.12,"triangle",.16);},
+  go(){tone(990,.3,"triangle",.22);tone(1320,.35,"triangle",.18,.08);},
+  win(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.26,"triangle",.2,i*.11));},
+  lose(){tone(392,.3,"sawtooth",.1,0,330);tone(311,.45,"sawtooth",.1,.22,196);}
+};
+function beep(f,d){tone(f,d||.15,"triangle",.16);}
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{soundOn=!soundOn;
+  try{localStorage.setItem("guo-sound",soundOn?"1":"0");}catch(e){}
+  $("soundBtn").textContent=soundOn?"🔊":"🔇";
+  if(soundOn){ensureAudio();sfx.button();}toast(soundOn?"🔊 音效开":"🔇 音效关");};
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("button");
+  if(b&&b.id!=="soundBtn"&&!b.dataset.attack)sfx.button();});
+
+/* ---------- juice helpers ---------- */
+function burstAt(x,y,combo){
+  const colors=["#ffb03a","#7ec850","#ff7d9c","#5db9f5","#b78ae8","#ffe14d"];
+  const n=12+Math.min(combo||1,5)*4;
+  for(let i=0;i<n;i++){
+    const el=document.createElement("div"),star=i%4===0;
+    el.className="particle"+(star?" star":"");
+    if(star){el.textContent=["✦","⭐","✨"][i%3];el.style.fontSize=(12+Math.random()*9)+"px";}
+    else{const sz=5+Math.random()*7;el.style.width=el.style.height=sz+"px";
+      el.style.background=colors[i%colors.length];}
+    el.style.left=x+"px";el.style.top=y+"px";
+    const ang=Math.random()*Math.PI*2,dist=40+Math.random()*(50+Math.min(combo||1,5)*10);
+    el.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+    el.style.setProperty("--dy",(Math.sin(ang)*dist-26)+"px");
+    document.body.appendChild(el);setTimeout(()=>el.remove(),700);
+  }
+}
+function comboPop(text,cls){
+  const el=document.createElement("div");el.className="combo-pop"+(cls?" "+cls:"");
+  el.textContent=text;document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+function hurtFx(){
+  const f=document.createElement("div");f.className="hurt-flash";
+  document.body.appendChild(f);setTimeout(()=>f.remove(),600);
+  document.body.classList.remove("shake");void document.body.offsetWidth;
+  document.body.classList.add("shake");
+  setTimeout(()=>document.body.classList.remove("shake"),500);
+}
+function confetti(){
+  const items=["🎉","⭐","🍀","✨","🏆","🎊"];
+  for(let i=0;i<36;i++){
+    const el=document.createElement("div");el.className="confetti";
+    el.textContent=items[i%items.length];
+    el.style.left=(Math.random()*96)+"vw";
+    el.style.fontSize=(18+Math.random()*22)+"px";
+    el.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    el.style.animationDelay=(Math.random()*.7)+"s";
+    document.body.appendChild(el);setTimeout(()=>el.remove(),5200);
+  }
+}
+function flyTile(emoji,bg,from,to){
+  if(!from||!to)return;
+  const c=document.createElement("div");c.className="fly-tile";c.textContent=emoji;
+  c.style.setProperty("--tbg",bg);
+  c.style.left=from.left+"px";c.style.top=from.top+"px";
+  c.style.width=from.width+"px";c.style.height=from.height+"px";
+  c.style.fontSize=(from.width*.54)+"px";
+  document.body.appendChild(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    c.style.left=to.left+"px";c.style.top=to.top+"px";
+    c.style.width=to.width+"px";c.style.height=to.height+"px";
+    c.style.fontSize=(to.width*.55)+"px";}));
+  setTimeout(()=>c.remove(),280);
+}
 if(navigator.vibrate){/* keep */}
 
 /* ---------- seeded board ---------- */
@@ -283,7 +441,8 @@ function renderPlayers(){
     const pct=Math.max(0,Math.min(100,(TOTAL-p.remaining)/TOTAL*100));
     const st=p.status==="dead"?"💥出局":p.status==="finished"?"🏆完成":
       (!p.connected?"📴掉线":(roomState==="playing"?"剩"+p.remaining+"张":(p.ready?"✅已准备":"⏳未准备")));
-    return `<div class="player ${p.pid===myPid?"me":""} ${p.status==="dead"?"dead":""}">
+    const nearFinish=roomState==="playing"&&p.pid!==myPid&&p.status==="playing"&&p.remaining<=12;
+    return `<div class="player ${p.pid===myPid?"me":""} ${p.status==="dead"?"dead":""} ${nearFinish?"danger":""}">
       <div class="top"><span class="name">${p.host?"👑":""}${escapeHtml(p.name)}${p.pid===myPid?"（我）":""}</span>
       <span>${st} ⚡${p.energy}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div></div>`;
@@ -293,7 +452,21 @@ function renderPlayers(){
   if(me){myEnergy=me.energy;$("energyLine").textContent=
     `⚡ 能量 ${myEnergy} / 3${myEnergy>=3?"（可以使坏了！）":""}`;
     document.querySelectorAll("[data-attack]").forEach(b=>{
-      b.disabled=!(playing&&myEnergy>=3&&Date.now()>attackCooldownUntil);});}
+      b.disabled=!(playing&&myEnergy>=3&&Date.now()>attackCooldownUntil);
+      b.classList.toggle("ready",playing&&myEnergy>=3&&Date.now()>attackCooldownUntil);});}
+  if(roomState==="playing"&&me&&me.status==="playing"){
+    players.forEach(p=>{
+      if(p.pid===myPid||p.status!=="playing")return;
+      const prevMe=prevRemaining[myPid],prevP=prevRemaining[p.pid];
+      if(prevMe!=null&&prevP!=null&&prevMe>=prevP&&me.remaining<p.remaining){
+        comboPop("🚀 反超了！","overtake");sfx.overtake();
+        toast("🚀 反超 "+p.name+" 了！");}
+      if(p.remaining<=12&&p.remaining<me.remaining&&!dangerWarned[p.pid]){
+        dangerWarned[p.pid]=true;sfx.danger();
+        toast("⚠️ "+p.name+" 只剩 "+p.remaining+" 张，快追！");}
+    });
+  }
+  players.forEach(p=>{prevRemaining[p.pid]=p.remaining;});
   if(roomState==="lobby"||roomState==="finished"){
     $("startBtn").style.display=isHost?"":"none";
     const readyN=players.filter(p=>p.ready).length;
@@ -349,11 +522,19 @@ function pick(id){
   if(!playing||locked)return;
   if(Date.now()<freezeUntil){toast("❄️ 冰封中…");return;}
   const t=tiles[id];if(!t||t.state!=="board"||isCovered(t))return;
+  const tileEl=[...$("board").children].find(el=>el.onclick&&el.textContent===TYPES[t.type].e&&
+    Math.abs(parseFloat(el.style.left)-t.x/COLS*100)<.01&&
+    Math.abs(parseFloat(el.style.top)-t.y/(ROWS+0.4)*100)<.01);
+  const fromRect=tileEl?tileEl.getBoundingClientRect():null;
   t.state="slot";
   let insertAt=slot.length;
   slot.forEach((s,i)=>{if(!s.junk&&s.type===t.type)insertAt=i+1;});
   slot.splice(insertAt,0,{id:t.id,type:t.type});
-  beep(520,.07);afterSlotChange(t.type);
+  sfx.pick();
+  afterSlotChange(t.type);
+  const cell=$("slot").children[Math.min(insertAt,6)];
+  if(cell)flyTile(TYPES[t.type].e,TYPES[t.type].bg,fromRect,cell.getBoundingClientRect());
+  setTimeout(()=>sfx.land(),200);
 }
 function afterSlotChange(type){
   const same=slot.filter(s=>!s.junk&&s.type===type);
@@ -363,16 +544,18 @@ function afterSlotChange(type){
     clears++;energyEarned+=combo>=2?2:1;
     same.forEach(s=>{if(s.id>=0)tiles[s.id].state="gone";});
     slot=slot.filter(s=>same.indexOf(s)===-1);
-    beep(880,.15);if(navigator.vibrate)navigator.vibrate(30);
-    if(combo>=2)toast(`🔥 ${combo}连消！能量+2`);
+    sfx.clear(combo);if(navigator.vibrate)navigator.vibrate(combo>=3?[35,40,35,40,70]:35);
+    const sr=$("slot").getBoundingClientRect();
+    burstAt(sr.left+sr.width/2,sr.top+sr.height/2,combo);
+    if(combo>=2){comboPop("🔥 连消 x"+combo+"！");toast(`🔥 ${combo}连消！能量+2`);}
   }
   renderBoard();sendProgress();
   if(boardRemaining()===0&&slot.filter(s=>!s.junk).length===0){
-    playing=false;send({type:"win"});toast("🏆 你清完了！");beep(1180,.4);return;
+    playing=false;send({type:"win"});toast("🏆 你清完了！");sfx.win();confetti();return;
   }
   if(slot.length>=7){
     playing=false;send({type:"dead",remaining:remaining()});
-    toast("💥 槽满了，你出局了");if(navigator.vibrate)navigator.vibrate(200);
+    toast("💥 槽满了，你出局了");sfx.lose();hurtFx();if(navigator.vibrate)navigator.vibrate(200);
   }
 }
 setInterval(()=>{ // junk expiry + freeze overlay + cooldown refresh
@@ -384,7 +567,8 @@ setInterval(()=>{ // junk expiry + freeze overlay + cooldown refresh
 },500);
 
 document.querySelectorAll("[data-attack]").forEach(b=>{
-  b.onclick=()=>{if(myEnergy<3){toast("能量不够，先消除攒能量");return;}
+  b.onclick=()=>{if(myEnergy<3){toast("能量不够，先消除攒能量");sfx.danger();return;}
+    sfx.attack(b.dataset.attack);comboPop({junk:"💩 塞废牌！",freeze:"❄️ 冰封！",shuffle:"🌀 打乱！"}[b.dataset.attack]||"⚔️");
     attackCooldownUntil=Date.now()+5000;send({type:"attack",kind:b.dataset.attack});
     renderPlayers();};
 });
@@ -405,7 +589,7 @@ function applyAttack(kind,from){
     onBoard.forEach((t,i)=>t.type=bag[i]);
     toast(`🌀 ${from} 打乱了你的牌堆！`);renderBoard();sendProgress();
   }
-  beep(220,.25);if(navigator.vibrate)navigator.vibrate(120);
+  sfx.hurt(kind);hurtFx();if(navigator.vibrate)navigator.vibrate(120);
 }
 
 /* ---------- ws ---------- */
@@ -460,14 +644,14 @@ async function connect(){
     }
     else if(m.type==="start"){
       players=m.players;roomState="playing";
-      tiles=genBoard(m.seed);slot=[];clears=0;energyEarned=0;combo=0;
+      tiles=genBoard(m.seed);slot=[];clears=0;energyEarned=0;combo=0;prevRemaining={};dangerWarned={};
       playing=true;locked=true;freezeUntil=0;
       show("game");renderBoard();renderPlayers();
-      let n=3;const cd=$("countdown");cd.style.display="flex";cd.textContent=n;beep(660,.12);
+      let n=3;const cd=$("countdown");cd.style.display="flex";cd.textContent=n;sfx.count();
       const iv=setInterval(()=>{n--;
-        if(n<=0){clearInterval(iv);cd.textContent="开打！";beep(990,.25);
+        if(n<=0){clearInterval(iv);cd.textContent="开打！";sfx.go();
           setTimeout(()=>cd.style.display="none",500);locked=false;sendProgress();}
-        else{cd.textContent=n;beep(660,.12);}},1000);
+        else{cd.textContent=n;sfx.count();}},1000);
     }
     else if(m.type==="attacked"){applyAttack(m.kind,m.from);}
     else if(m.type==="event"){toast(m.text);}
@@ -484,7 +668,7 @@ async function connect(){
          <span>${r.status==="finished"?"清完🏆":r.status==="dead"?"出局💥":"剩"+r.remaining+"张"}</span></div>`).join("")
         +`<div class="hint" style="margin-top:6px">冠军：${escapeHtml(winner?winner.name:"")} · ✍️ 作者小郭</div>`;
       $("rematchBtn").disabled=false;$("rematchBtn").textContent="🔁 再来一局（全员点就开）";
-      show("result");beep(mine&&mine.rank===1?1180:330,.4);
+      show("result");if(mine&&mine.rank===1){sfx.win();confetti();}else sfx.lose();
     }
   };
   ws.onclose=()=>{
