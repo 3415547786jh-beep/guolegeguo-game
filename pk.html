@@ -146,14 +146,14 @@ body.shake{animation:bodyshake .45s ease}
 <style data-guo-ui-v2>
   /* ===== guo-ui-v2 tokens (ui-design skill: deep green + cream tiles) ===== */
   :root{
-    --bg:#123B2A; --surface:#1B4A35; --surface-2:#22603F; --well:#0B2418;
-    --ink:#F2F7F0; --ink-2:#B9D2C0; --line:rgba(255,255,255,.12);
+    --bg:#DFF5E6; --surface:#FFFFFF; --surface-2:#E7F5EC; --well:#D8EFE0;
+    --ink:#17301F; --ink-2:#4A6B58; --line:rgba(23,48,31,.12);
     --brand:#FF8A3D; --brand-press:#E8742A; --brand-edge:#B45309; --brand-ink:#2A1602;
     --accent:#FFC93D; --danger:#FF5A5A; --success:#4ADE80;
     --r-s:8px; --r-m:14px; --r-l:20px; --r-xl:24px; --r-pill:999px;
-    --sh-1:0 1px 2px rgba(4,20,12,.25),0 2px 8px rgba(4,20,12,.18);
-    --sh-2:0 4px 12px rgba(4,20,12,.30),0 2px 4px rgba(4,20,12,.20);
-    --sh-3:0 16px 40px rgba(4,20,12,.45);
+    --sh-1:0 1px 2px rgba(31,84,54,.12),0 2px 8px rgba(31,84,54,.10);
+    --sh-2:0 4px 12px rgba(31,84,54,.14),0 2px 4px rgba(31,84,54,.10);
+    --sh-3:0 16px 40px rgba(31,84,54,.20);
     --ease-out:cubic-bezier(.2,.9,.25,1); --ease-spring:cubic-bezier(.2,1.6,.4,1);
   }
 
@@ -223,10 +223,10 @@ body.shake{animation:bodyshake .45s ease}
 
 <style data-guo-glass>
   :root{
-    --glass-bg:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 42%, rgba(255,255,255,.10));
-    --glass-edge:rgba(255,255,255,.28);
+    --glass-bg:linear-gradient(150deg, rgba(255,255,255,.92), rgba(255,255,255,.62) 48%, rgba(255,255,255,.78));
+    --glass-edge:rgba(255,255,255,.85);
     --glass-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.08),
-                   0 12px 32px rgba(4,20,12,.28);
+                   0 12px 32px rgba(31,84,54,.14);
   }
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .glass, .mode-btn, .status, .training-hud, .modal, .rename-modal, .rank-card,
@@ -296,6 +296,39 @@ body.shake{animation:bodyshake .45s ease}
   .target-row .tbar{flex:0 0 72px;height:8px;border-radius:99px;background:var(--well);overflow:hidden}
   .target-row .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2BB673,var(--accent))}
   #targetCancel{width:100%;margin-top:4px}
+
+  /* ===== Bright lively theme (2026-12-18) ===== */
+  body{ color:var(--ink);
+    background:
+      radial-gradient(560px 380px at 88% -6%, rgba(255,201,61,.35), transparent 62%),
+      radial-gradient(640px 460px at -12% 18%, rgba(94,185,245,.28), transparent 62%),
+      radial-gradient(720px 520px at 108% 78%, rgba(255,138,61,.20), transparent 62%),
+      radial-gradient(rgba(31,122,72,.10) 1.6px, transparent 1.7px) 0 0/26px 26px,
+      linear-gradient(180deg,#F4FCF5 0%,#DFF5E6 46%,#C9EDD8 100%);
+    background-attachment:fixed; }
+  h1{ color:var(--ink); text-shadow:0 3px 0 #FFD9B8, 0 7px 0 rgba(255,138,61,.35), 0 16px 34px rgba(31,84,54,.20); }
+  .card,.player{
+    background:linear-gradient(150deg, rgba(255,255,255,.92), rgba(255,255,255,.62) 48%, rgba(255,255,255,.78)), rgba(255,255,255,.55);
+    border:1px solid rgba(255,255,255,.85); color:var(--ink);
+    box-shadow:inset 0 1px 0 #fff, var(--sh-1); }
+  #board{ background:
+      radial-gradient(rgba(31,122,72,.07) 1.5px, transparent 1.6px) 0 0/22px 22px,
+      linear-gradient(165deg, rgba(255,255,255,.88), rgba(238,250,241,.72) 70%);
+    border:1px solid rgba(255,255,255,.9); box-shadow:inset 0 1px 0 #fff, var(--sh-2); }
+  #slot{ background:linear-gradient(180deg,#CFE9D8,#DFF3E6); border:1px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 3px 10px rgba(31,84,54,.20), inset 0 -1px 0 #fff, var(--sh-1); }
+  .slotcell{ background:rgba(255,255,255,.45); border:1.5px dashed rgba(31,122,72,.30);
+    box-shadow:inset 0 2px 6px rgba(31,84,54,.14); }
+  .slotcell.filled{ border-style:solid; border-color:transparent; }
+  button.secondary{ background:linear-gradient(150deg,#fff,rgba(255,255,255,.75) 55%),rgba(255,255,255,.7);
+    color:var(--ink); border:1px solid rgba(255,255,255,.9); box-shadow:0 4px 0 rgba(31,84,54,.18), var(--sh-1); }
+  button:disabled{ background:#DCEFE2; color:rgba(74,107,88,.55); }
+  .attacks button{ background:#fff; color:var(--ink-2); box-shadow:0 4px 0 rgba(31,84,54,.18), var(--sh-1); }
+  .attacks button:disabled{ background:rgba(255,255,255,.6); color:rgba(74,107,88,.5); }
+  .attacks button.ready{ background:linear-gradient(180deg,#FF9A52,var(--brand)); color:var(--brand-ink); }
+  input{ background:#fff !important; color:var(--ink) !important; border:1.5px solid rgba(31,122,72,.25) !important; }
+  /* Tile ratio lock: one dimension only, everywhere */
+  .tile,.slotcell,.fly-tile{ aspect-ratio:1/1.15 !important; height:auto !important; min-height:0 !important; }
 </style>
 </head>
 <body>
@@ -534,12 +567,12 @@ function flyTile(emoji,bg,from,to){
   const c=document.createElement("div");c.className="fly-tile";c.textContent=emoji;
   c.style.setProperty("--tbg",bg);
   c.style.left=from.left+"px";c.style.top=from.top+"px";
-  c.style.width=from.width+"px";c.style.height=from.height+"px";
+  c.style.width=from.width+"px";c.style.aspectRatio="1/1.15";
   c.style.fontSize=(from.width*.54)+"px";
   document.body.appendChild(c);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     c.style.left=to.left+"px";c.style.top=to.top+"px";
-    c.style.width=to.width+"px";c.style.height=to.height+"px";
+    c.style.width=to.width+"px";
     c.style.fontSize=(to.width*.55)+"px";}));
   setTimeout(()=>c.remove(),280);
 }
