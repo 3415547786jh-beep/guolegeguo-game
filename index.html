@@ -328,7 +328,7 @@
 <div class="wrap">
   <div class="titlebar">
     <div class="title-left">
-      <div class="game-name">郭了个郭 <span>🐑</span></div>
+      <div class="game-name">郭了个郭 <span>🦊</span></div>
       <div class="author-badge">✍️ 作者小郭</div>
     </div>
     <button class="surrender-btn" id="surrenderBtn" aria-label="我认输，直接通过本关">🏳️ 我认输</button>
@@ -342,14 +342,14 @@
       <button class="tab" id="tab2" role="tab">第 2 关<small>地狱</small></button>
       <button class="tab" id="tab3" role="tab">第 3 关<small>噩梦</small></button>
       <button class="tab" id="tab4" role="tab">第 4 关<small>无人能过</small></button>
-      <button class="tab" id="tab5" role="tab">第 5 关<small>羊山羊海</small></button>
-      <button class="tab" id="tab6" role="tab">第 6 关<small>千羊绝境</small></button>
+      <button class="tab" id="tab5" role="tab">第 5 关<small>牌山牌海</small></button>
+      <button class="tab" id="tab6" role="tab">第 6 关<small>千牌绝境</small></button>
     </div>
   </div>
 
   <div class="status" id="statusCard">
     <div class="mascot-wrap" id="mascotWrap" aria-hidden="true">
-      <div class="mascot" id="mascot">🐑</div>
+      <div class="mascot" id="mascot">🦊</div>
       <span class="mood-badge" id="moodBadge">🌿</span>
     </div>
     <div class="status-main">
@@ -392,14 +392,14 @@
     </button>
   </div>
 
-  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起难度是递进的：开局表面就有现成的三张、顺着消很舒服，越往深处挖新图案越多、第三张埋得越深，越玩越像原版死局，场上慢慢就看不到 3 张一样的了。关卡越往后，这种中途变死局的概率越高，第六关最高。输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
+  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起难度是递进的：开局表面就有现成的三张、顺着消很舒服，越往深处挖新图案越多、第三张埋得越深，越玩越像死局，场上慢慢就看不到 3 张一样的了。关卡越往后，这种中途变死局的概率越高，第六关最高。输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <div class="overlay" id="overlay">
   <div class="modal" role="dialog" aria-modal="true">
-    <div class="big" id="modalEmoji">🐑</div>
+    <div class="big" id="modalEmoji">🦊</div>
     <h2 id="modalTitle"></h2>
     <p id="modalText"></p>
     <div class="btns" id="modalBtns"></div>
@@ -410,7 +410,7 @@
 (function(){
   "use strict";
   var TYPES = [
-    {e:"🐑", bg:"#fdf6ec", edge:"#dcc7a8"},
+    {e:"🍀", bg:"#e8f8e2", edge:"#9ed18a"},
     {e:"🌿", bg:"#e6f7dc", edge:"#a9d68a"},
     {e:"🥕", bg:"#ffeedd", edge:"#f2b183"},
     {e:"🍎", bg:"#ffe3e3", edge:"#eda3a3"},
@@ -504,18 +504,18 @@
   }
   function setMood(mood, badge, holdMs){
     mascotWrapEl.className = "mascot-wrap" + (mood ? " mood-" + mood : "");
-    mascotEl.textContent = mood === "worried" ? "🐐" : mood === "happy" || mood === "excited" ? "🐏" : "🐑";
+    mascotEl.textContent = "🦊";
     moodBadgeEl.textContent = badge || "🌿";
     moodUntil = Date.now() + (holdMs || 1900);
     setTimeout(refreshMood, (holdMs || 1900) + 30);
   }
   function refreshMood(){
     if (Date.now() < moodUntil || over) return;
-    if (slot.length >= 6){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🐐"; moodBadgeEl.textContent = "😱"; }
-    else if (slot.length === 5){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🐐"; moodBadgeEl.textContent = "⚠️"; }
-    else if (isNearClear()){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🐏"; moodBadgeEl.textContent = "🏁"; }
-    else if (combo >= 2 && Date.now() - lastClearAt < 7000){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🐏"; moodBadgeEl.textContent = "🔥"; }
-    else { mascotWrapEl.className = "mascot-wrap"; mascotEl.textContent = "🐑"; moodBadgeEl.textContent = progressPct() >= 50 ? "⭐" : "🌿"; }
+    if (slot.length >= 6){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🦊"; moodBadgeEl.textContent = "😱"; }
+    else if (slot.length === 5){ mascotWrapEl.className = "mascot-wrap mood-worried"; mascotEl.textContent = "🦊"; moodBadgeEl.textContent = "⚠️"; }
+    else if (isNearClear()){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🦊"; moodBadgeEl.textContent = "🏁"; }
+    else if (combo >= 2 && Date.now() - lastClearAt < 7000){ mascotWrapEl.className = "mascot-wrap mood-excited"; mascotEl.textContent = "🦊"; moodBadgeEl.textContent = "🔥"; }
+    else { mascotWrapEl.className = "mascot-wrap"; mascotEl.textContent = "🦊"; moodBadgeEl.textContent = progressPct() >= 50 ? "⭐" : "🌿"; }
   }
   function say(msg, mood, badge){
     speechEl.textContent = msg;
@@ -634,7 +634,7 @@
     // surface shows ready-made triples and play flows; as the deal
     // progresses (rampStart..rampEnd of the tiles) more and more new
     // patterns open at once while third copies stay buried, until the
-    // board looks like the original game's dead end — no three matching
+    // board looks like a dead end — no three matching
     // tiles in sight and a slot full of waiting pairs. Each game also
     // rolls whether it turns into a full trap (trapChance) or stays
     // milder; later levels ramp earlier, open more patterns, use more
@@ -665,7 +665,7 @@
     // complete readily and the slot is protected, so the opening plays
     // smoothly; later the protection lifts, far more patterns open
     // than the slot can hold and third copies stay buried, so the
-    // board gradually turns into the original game's dead end. A game
+    // board gradually turns into a dead end. A game
     // that rolls the trap (trapChance, highest on level 6) ramps to
     // the full dead-end deal; a milder roll stays survivable.
     // Cover graph via a half-grid spatial hash: coordinates are multiples
@@ -943,14 +943,14 @@
         lv === 2 ? "地狱第二关：129 块，开局先顺着消，越往后越像死局…" :
         lv === 3 ? "噩梦第三关：189 块，开局是顺风，后面第三张越埋越深…" :
         lv === 4 ? "第四关·无人能过：234 块、无道具，玩着玩着就成死局…" :
-        lv === 5 ? "第五关·羊山羊海：540 块、无道具，越往后越凑不齐三张…" :
-                   "第六关·千羊绝境：无道具，开局别被顺风骗了，越往后越像死局！",
+        lv === 5 ? "第五关·牌山牌海：540 块、无道具，越往后越凑不齐三张…" :
+                   "第六关·千牌绝境：无道具，开局别被顺风骗了，越往后越像死局！",
         lv === 6 ? "excited" : lv >= 3 ? "worried" : "happy",
         lv === 6 ? "🎁" : lv >= 4 ? "👑" : lv === 3 ? "😱" : "🌿");
     renderAll();
     if (lv === 6){
       showModal("🎁", "神秘惊喜预告",
-        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用。开局表面就有现成的三张，顺着消很舒服——但别高兴太早，越往深处挖新图案越多、第三张埋得越深，这一关中途变成死局的概率是全游戏最高的。惊喜就在终点等你——敢不敢冲？",
+        "通关第六关「千牌绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用。开局表面就有现成的三张，顺着消很舒服——但别高兴太早，越往深处挖新图案越多、第三张埋得越深，这一关中途变成死局的概率是全游戏最高的。惊喜就在终点等你——敢不敢冲？",
         [
           { label:"开始挑战，冲向惊喜 🎁", onClick:function(){
               toast("🚫 本关无道具可供使用", "danger", 2600);
@@ -1018,7 +1018,7 @@
     var pairs = pairTypes();
     for (var i = 0; i < pairs.length; i++){
       var match = freeOfType(pairs[i]);
-      if (match.length) return { tiles:[match[0]], msg:"小羊指了指 " + TYPES[pairs[i]].e + "，点它就能消除！" };
+      if (match.length) return { tiles:[match[0]], msg:"小狐狸指了指 " + TYPES[pairs[i]].e + "，点它就能消除！" };
     }
     var counts = slotCounts(), free = freeTiles(), byType = {};
     free.forEach(function(t){ (byType[t.type] = byType[t.type] || []).push(t); });
@@ -1037,9 +1037,9 @@
   function milestoneFor(prevRemaining, prevPct){
     var left = remainingTotal(), pct = progressPct();
     var remainMarks = [
-      { n:750, msg:"🎉 只剩 750 块啦，千羊绝境松动了！" },
+      { n:750, msg:"🎉 只剩 750 块啦，千牌绝境松动了！" },
       { n:500, msg:"🎉 只剩 500 块，已经消掉一大片！" },
-      { n:300, msg:"🎉 只剩 300 块，羊山在变矮！" },
+      { n:300, msg:"🎉 只剩 300 块，牌山在变矮！" },
       { n:200, msg:"🎉 只剩 200 块，节奏稳住！" },
       { n:150, msg:"🎉 只剩 150 块，胜利越来越近！" },
       { n:100, msg:"🎉 只剩 100 块啦，已经消掉一大片！" },
@@ -1061,7 +1061,7 @@
     }
     var pctMarks = [
       { n:25, msg:"🌿 已经消掉四分之一啦！" },
-      { n:50, msg:"🎉 过半啦！羊群在为你加油！" },
+      { n:50, msg:"🎉 过半啦！大家在为你加油！" },
       { n:75, msg:"🔥 只剩四分之一，胜利在望！" },
       { n:90, msg:"🏁 快通关啦！已经完成 90%！" }
     ];
@@ -1193,7 +1193,7 @@
       var milestone = milestoneFor(prevRemaining, prevPct);
       var left = remainingTotal();
       var comboPraise = combo >= 5 ? "神仙手速！已经 " + combo + " 连消啦！" :
-                        combo === 4 ? "四连消！羊群都看呆了！" :
+                        combo === 4 ? "四连消！围观群众都看呆了！" :
                         combo === 3 ? "三连消！这手感绝了！" :
                         combo === 2 ? "二连消！趁热打铁！" : null;
       if (milestone){
@@ -1215,8 +1215,8 @@
         say("消除成功！但槽位还有 " + slot.length + " 块，别大意。", "worried", "⚠️");
       } else {
         say(pickOne([
-          "消除成功，漂亮！","好样的，继续！","羊群又近了一步！",
-          "稳扎稳打！","这一手很舒服！","小羊开心地蹦了一下！"
+          "消除成功，漂亮！","好样的，继续！","离通关又近了一步！",
+          "稳扎稳打！","这一手很舒服！","小狐狸开心地蹦了一下！"
         ]), "happy", pickOne(["⭐","🎉","🌿"]));
       }
       renderSlot();
@@ -1265,7 +1265,7 @@
       var matchPair = freeOfType(type);
       sfx.pair();
       if (matchPair.length){
-        say("就差一块 " + TYPES[type].e + "！小羊给你指出来啦。", "happy", "💡");
+        say("就差一块 " + TYPES[type].e + "！小狐狸给你指出来啦。", "happy", "💡");
         hintTiles([matchPair[0]]);
       } else {
         say("一对 " + TYPES[type].e + " 就绪，第三块还埋在下面。", "happy", "👀");
@@ -1425,29 +1425,29 @@
     toast(level === 6 ? "🩲 惊喜揭晓：灭霸的裤头！最高 " + maxCombo + " 连消" :
           surrendered ? "🏳️ 认输成功，本关通过！" :
                         "🎉 通关啦！最高 " + maxCombo + " 连消", "milestone", 3000);
-    sheepRain();
+    confettiRain();
     if (level < 6){
       var next = level + 1;
-      say(surrendered ? "认输也算过关，小羊放你一马！" : "第 " + level + " 关通过！小羊原地起飞！",
+      say(surrendered ? "认输也算过关，小狐狸放你一马！" : "第 " + level + " 关通过！小狐狸原地起飞！",
           "excited", surrendered ? "🏳️" : "👑");
       showModal(surrendered ? "🏳️" : "🎉",
         surrendered ? "认输通过第 " + level + " 关！" : "第 " + level + " 关通过！",
-        (surrendered ? "你举白旗啦，小羊决定放你过关。" : "") +
+        (surrendered ? "你举白旗啦，小狐狸决定放你过关。" : "") +
         "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。" +
         (level === 1 ? "真正的挑战在第二关——开局顺风、越往后越像死局，据说没几个人能过。" :
          level === 2 ? "后半程的死局都让你盘活了？前面还有噩梦第三关，越往后第三张埋得越深的那种。" :
          level === 3 ? "噩梦关居然过了……前面是第四关「无人能过」，234 块，而且本关无道具可供使用，你确定？" :
-         level === 4 ? "「无人能过」真被你过了？！前面是第五关「羊山羊海」，540 块八层叠，同样无道具。" :
-                       "540 块都清完了……最后是第六关「千羊绝境」，1002 块十二层叠，无道具，羊群劝你三思。"),
+         level === 4 ? "「无人能过」真被你过了？！前面是第五关「牌山牌海」，540 块八层叠，同样无道具。" :
+                       "540 块都清完了……最后是第六关「千牌绝境」，1002 块十二层叠，无道具，劝你三思。"),
         [
-          { label:"挑战第 " + next + " 关 🐑", onClick:function(){ startLevel(next); } },
+          { label:"挑战第 " + next + " 关 🦊", onClick:function(){ startLevel(next); } },
           { label:"再玩一次第 " + level + " 关", ghost:true, onClick:function(){ startLevel(level); } }
         ]);
     } else {
       say(surrendered ? "认输也算过关，惊喜照样揭晓！" : "惊喜揭晓！奖励一条灭霸的裤头！", "excited", "🩲");
-      setTimeout(sheepRain, 900);
+      setTimeout(confettiRain, 900);
       showModal("🩲", "惊喜揭晓！",
-        "作者小郭给闯关者的惊喜就是——奖励一条灭霸的裤头！🩲「千羊绝境」1002 块、无道具，" +
+        "作者小郭给闯关者的惊喜就是——奖励一条灭霸的裤头！🩲「千牌绝境」1002 块、无道具，" +
         (surrendered ? "虽然你是举白旗过的关，但裤头照样发放，这条裤头你穿得理直气壮。" :
                        "居然真被你拿下了，这条裤头你穿得理直气壮。") +
         "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。快截图留念，裤头已发放！",
@@ -1484,19 +1484,19 @@
       over = true;
       clearInterval(timerInt);
       setMood("sad", "💔", 60000);
-      toast(pct >= 90 ? "💔 就差最后 " + remainingTotal() + " 块！" : "🐑 槽位满啦，本局结束", "danger", 2600);
+      toast(pct >= 90 ? "💔 就差最后 " + remainingTotal() + " 块！" : "🦊 槽位满啦，本局结束", "danger", 2600);
       say(pct >= 90 ? "就差最后 " + remainingTotal() + " 块，太可惜啦！" :
-          level === 6 ? "千羊绝境，名副其实…" :
-          level === 5 ? "羊山羊海把你淹没了…" :
+          level === 6 ? "千牌绝境，名副其实…" :
+          level === 5 ? "牌山牌海把你淹没了…" :
           level === 4 ? "都说了无人能过…" :
           level === 3 ? "噩梦关果然不是闹着玩的…" :
           level === 2 ? "第二关果然名不虚传…" : "差一点点，再来！", "sad", "💔");
-      showModal("🐑", level >= 4 ? "羊群集体摇头" :
-                      level === 3 ? "羊群集体叹气" :
-                      level === 2 ? "羊群叹了口气" : "就差一点点",
+      showModal("🦊", level >= 4 ? "小狐狸直摇头" :
+                      level === 3 ? "小狐狸叹了口气" :
+                      level === 2 ? "小狐狸叹了口气" : "就差一点点",
         "槽位填满了，本局消除了 " + pct + "%（" + eliminated + "/" + total + " 块），最高 " + maxCombo + " 连消，坚持了 " + elapsedText() + "。" +
         (level === 6 ? "1002 块还无道具，开局明明顺风，越往后越像死局——这一关中途变死局的概率最高。重开换一局，说不定能一路顺到底？" :
-         level === 5 ? "540 块还无道具，开局顺风、后程死局，羊山就是这么埋人的。重开换一局碰碰运气？" :
+         level === 5 ? "540 块还无道具，开局顺风、后程死局，牌山就是这么埋人的。重开换一局碰碰运气？" :
          level === 4 ? "这一关本来就没打算让人过，而且无道具，玩着玩着就成死局。重开换一局？" :
          level === 3 ? "噩梦关就是这样：开局好好的，越往后第三张越埋着不出来。重开换一局，说不定有活路？" :
          level === 2 ? "这就是递进死局：开局顺着消，越往后场上越看不到三张一样的。重开换一局，说不定这一局不埋伏？" : "再来一局肯定能过！"),
@@ -1508,11 +1508,11 @@
     renderAll();
   }
 
-  function sheepRain(){
+  function confettiRain(){
     for (var i = 0; i < 26; i++){
       var s = document.createElement("div");
       s.className = "rain";
-      s.textContent = (level === 6 && over ? ["🩲","🐑","🎉","⭐"] : ["🐑","🎉","🌿","⭐"])[i % 4];
+      s.textContent = (level === 6 && over ? ["🩲","🦊","🎉","⭐"] : ["🦊","🎉","🌿","⭐"])[i % 4];
       s.style.left = Math.random() * 96 + "vw";
       s.style.fontSize = (22 + Math.random() * 26) + "px";
       s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
