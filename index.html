@@ -37,8 +37,127 @@
   @media (prefers-reduced-motion: reduce){
     .cloud,.mascot,.mascot-wrap,.speech.pop,.toast.show,.float-text,.ring,.particle,.rain,
     .board-card.endgame,.board-card.shake,.slotbar.warn,.slotbar.danger,.tool.urgent,
-    .tile.newfree .tile-inner,.tile.hint .tile-inner,.slot-tile.pair{ animation:none !important; }
+    .tile.newfree .tile-inner,.tile.hint .tile-inner,.slot-tile.pair,
+    .loader-fox,.loader-tiles span,.menu-fox{ animation:none !important; }
   }
+  .screen-hidden{ display:none !important; }
+
+  /* loading screen */
+  #loader{
+    position:fixed; inset:0; z-index:100;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    padding:24px; text-align:center;
+    background:linear-gradient(180deg,#aee3ff 0%,#d8f3c8 46%,#9ede6e 100%);
+    transition:opacity .38s ease, visibility .38s ease;
+  }
+  @media (prefers-color-scheme: dark){
+    #loader{ background:linear-gradient(180deg,#173a52 0%,#1e4d33 52%,#2c6b3a 100%); }
+  }
+  #loader.done{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-fox{ font-size:84px; line-height:1; animation:bounce 1.1s ease-in-out infinite; }
+  .loader-title{
+    font-size:46px; font-weight:900; letter-spacing:4px; color:#2d5a1e; line-height:1.15;
+    text-shadow:0 2px 0 rgba(255,255,255,.75), 0 5px 16px rgba(60,100,40,.25);
+  }
+  @media (prefers-color-scheme: dark){ .loader-title{ color:#eaffd8; text-shadow:0 2px 0 rgba(0,0,0,.35); } }
+  .loader-tiles{ display:flex; gap:8px; margin-top:4px; }
+  .loader-tiles span{
+    width:46px; height:46px; border-radius:11px; font-size:26px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    --tbg:#e8f8e2; --tedge:#9ed18a;
+    animation:bounce 1s ease-in-out infinite;
+  }
+  .loader-tiles span:nth-child(2){ animation-delay:.12s; --tbg:#ffeedd; --tedge:#f2b183; }
+  .loader-tiles span:nth-child(3){ animation-delay:.24s; --tbg:#ffe3e3; --tedge:#eda3a3; }
+  .loader-tiles span:nth-child(4){ animation-delay:.36s; --tbg:#fff6d6; --tedge:#ecd27e; }
+  .loader-tiles span:nth-child(5){ animation-delay:.48s; --tbg:#ffe6ef; --tedge:#f0a8c0; }
+  .loader-bar{
+    width:min(300px,74vw); height:16px; margin-top:10px;
+    background:rgba(255,255,255,.55); border-radius:999px; overflow:hidden;
+    box-shadow:inset 0 2px 5px rgba(60,100,40,.3);
+  }
+  .loader-fill{
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,var(--grass),#ffb03a);
+    transition:width .12s linear;
+  }
+  .loader-pct{ font-size:15px; font-weight:800; color:#3f6128; }
+  .loader-tip{ font-size:13.5px; color:#4a6b35; min-height:20px; }
+  @media (prefers-color-scheme: dark){ .loader-pct{ color:#eaffd8; } .loader-tip{ color:#cfe8b8; } }
+
+  /* main menu */
+  #menu{
+    position:relative; z-index:1; max-width:520px; margin:0 auto;
+    min-height:100dvh; padding:28px 18px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; flex-direction:column; justify-content:center; gap:18px;
+  }
+  .menu-hero{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .menu-fox{ font-size:72px; line-height:1; animation:bounce 1.6s ease-in-out infinite; }
+  .menu-title{
+    font-size:44px; font-weight:900; letter-spacing:4px; color:#2d5a1e; line-height:1.15;
+    text-shadow:0 2px 0 rgba(255,255,255,.75), 0 5px 16px rgba(60,100,40,.25);
+  }
+  @media (prefers-color-scheme: dark){ .menu-title{ color:#eaffd8; text-shadow:0 2px 0 rgba(0,0,0,.35); } }
+  .menu-sub{ margin:2px 0 0; font-size:14.5px; color:#3f6128; line-height:1.55; }
+  @media (prefers-color-scheme: dark){ .menu-sub{ color:#cfe8b8; } }
+  .mode-list{ display:flex; flex-direction:column; gap:14px; }
+  .mode-btn{
+    border:0; cursor:pointer; font:inherit; text-align:left; text-decoration:none; color:var(--ink);
+    display:flex; align-items:center; gap:14px; width:100%;
+    background:var(--panel); border-radius:22px; padding:16px 18px; min-height:84px;
+    box-shadow:0 5px 0 #d8cfb2, 0 10px 20px rgba(60,100,40,.2);
+  }
+  .mode-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #d8cfb2, 0 6px 12px rgba(60,100,40,.18); }
+  .mode-icon{
+    width:56px; height:56px; flex-shrink:0; border-radius:16px; font-size:30px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    background:#e8f8e2; box-shadow:inset 0 -3px 0 rgba(60,100,40,.18);
+  }
+  .mode-btn.online .mode-icon{ background:#e0f0fd; }
+  .mode-btn.training .mode-icon{ background:#fff0d2; }
+  .mode-text{ flex:1; min-width:0; }
+  .mode-name{ display:block; font-size:22px; font-weight:900; letter-spacing:1px; line-height:1.25; }
+  .mode-desc{ display:block; margin-top:3px; font-size:13.5px; line-height:1.45; color:#63755a; }
+  .mode-arrow{ font-size:30px; font-weight:900; color:#9db98a; line-height:1; }
+  .menu-foot{ margin:0; text-align:center; font-size:13px; color:#3f6128; line-height:1.6; }
+  @media (prefers-color-scheme: dark){ .menu-foot{ color:#cfe8b8; } }
+  @media (max-width:430px){
+    .loader-title,.menu-title{ font-size:38px; letter-spacing:3px; }
+    .loader-fox{ font-size:72px; }
+    .menu-fox{ font-size:62px; }
+    .mode-name{ font-size:20px; }
+  }
+
+  /* in-game mode bar + training HUD */
+  .modebar{ display:flex; align-items:center; gap:10px; }
+  .back-btn{
+    border:0; cursor:pointer; font:inherit; font-weight:800; font-size:14px; color:#3f6128;
+    background:rgba(255,255,255,.78); border-radius:999px; padding:8px 15px; min-height:40px;
+    box-shadow:0 3px 0 rgba(93,140,60,.45), 0 6px 12px rgba(60,100,40,.18); white-space:nowrap;
+  }
+  .back-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(93,140,60,.45); }
+  .mode-label{
+    margin-left:auto; font-size:13.5px; font-weight:800; color:#3f6128;
+    background:rgba(255,255,255,.55); border-radius:999px; padding:7px 13px; white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){
+    .back-btn{ color:#2d3a22; }
+    .mode-label{ color:#eaffd8; background:rgba(0,0,0,.28); }
+  }
+  .training-hud{
+    background:rgba(255,253,244,.9); border-radius:18px; padding:10px 14px 12px;
+    box-shadow:0 3px 12px rgba(60,100,40,.16);
+  }
+  .training-hud-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .hud-lv{ font-size:20px; font-weight:900; color:#d96f0d; }
+  .hud-title{ font-size:15px; font-weight:900; color:var(--ink); }
+  .hud-stage{ margin-left:auto; font-size:13.5px; font-weight:800; color:#4a6b35; white-space:nowrap; }
+  .xp-bar{ height:12px; background:#e4efcf; border-radius:999px; margin-top:8px; overflow:hidden; }
+  .xp-fill{
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#ffb03a,#ff8a1e); transition:width .4s ease;
+  }
+  .hud-xp{ margin-top:5px; font-size:12px; color:#63755a; }
 
   .wrap{ position:relative; z-index:1; max-width:520px; margin:0 auto; padding:14px 14px 18px; display:flex; flex-direction:column; gap:10px; }
 
@@ -136,37 +255,92 @@
     position:absolute; border:0; background:transparent; padding:2px; margin:0; cursor:default;
     min-height:0; font:inherit;
   }
+  /* 3D tile face — real mahjong / acrylic material, shared by the board,
+     slot, holding area, fly clone and loader tiles. --depth is the tile's
+     layer (z): higher tiles lift a little and cast a thicker edge + a
+     bigger, softer shadow onto the tiles below. */
+  .tile-inner,.slot-tile,.hold-tile,.fly,.loader-tiles span{
+    position:relative;
+    background-color:var(--tbg,#fff8e7);
+    background-image:
+      radial-gradient(120% 90% at 22% 8%, rgba(255,255,255,.98), rgba(255,255,255,0) 52%),
+      linear-gradient(145deg, rgba(255,255,255,.92), var(--tbg,#fff8e7) 34%, var(--tbg,#fff8e7) 62%, rgba(122,84,38,.20));
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.98),
+      inset 2px 0 3px rgba(255,255,255,.55),
+      inset -2px 0 4px rgba(110,74,32,.16),
+      inset 0 -4px 6px rgba(110,74,32,.20),
+      0 calc(3px + var(--depth,0) * 1.4px) 0 color-mix(in srgb, var(--tedge,#d9c9a3) 68%, #6b4a1f),
+      0 calc(5px + var(--depth,0) * 1.8px) 0 rgba(74,50,18,.20),
+      0 calc(8px + var(--depth,0) * 3px) calc(9px + var(--depth,0) * 3px) rgba(43,66,24,.38);
+    transform:translateY(calc(var(--depth,0) * -1px));
+    text-shadow:0 1px 0 rgba(255,255,255,.85), 0 -1px 1px rgba(110,74,32,.28);
+    filter:saturate(1.06);
+    transition:transform .18s cubic-bezier(.2,1.7,.4,1), box-shadow .18s ease,
+               filter .18s ease, opacity .2s ease;
+  }
+  /* diagonal bevel gloss sweeping across the face */
+  .tile-inner::before,.slot-tile::before,.hold-tile::before,.fly::before,.loader-tiles span::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(115deg, rgba(255,255,255,.62), rgba(255,255,255,0) 48%, rgba(110,74,32,.10));
+  }
+  /* embossed inner frame, like the pattern is pressed into the tile */
+  .tile-inner::after,.slot-tile::after,.hold-tile::after,.fly::after,.loader-tiles span::after{
+    content:""; position:absolute; inset:7%; border-radius:14%; pointer-events:none;
+    border:1px solid rgba(122,84,38,.16);
+    box-shadow:inset 0 1px 3px rgba(110,74,32,.16),
+               inset 0 -1px 1px rgba(255,255,255,.8),
+               0 1px 0 rgba(255,255,255,.55);
+  }
   .tile-inner{
     width:100%; height:100%; border-radius:20%;
     display:flex; align-items:center; justify-content:center;
     font-size:calc(100cqw / var(--cols) * .54); line-height:1;
-    background:var(--tbg,#fff8e7);
-    box-shadow:0 4px 0 var(--tedge,#d9c9a3), 0 7px 10px rgba(40,70,25,.35);
-    transition:filter .18s ease, transform .15s ease, opacity .2s ease;
     user-select:none;
   }
   .tile.free{ cursor:pointer; }
-  .tile.free .tile-inner{ filter:brightness(1.04); }
-  .tile.free:hover .tile-inner{ transform:translateY(-3px); }
-  .tile.free:active .tile-inner{ transform:translateY(1px); box-shadow:0 1px 0 var(--tedge,#d9c9a3), 0 3px 6px rgba(40,70,25,.35); }
+  .tile.free .tile-inner{ filter:brightness(1.04) saturate(1.06); }
+  .tile.free:hover .tile-inner{ transform:translateY(calc(var(--depth,0) * -1px - 3px)); }
+  .tile.free:active .tile-inner{
+    transform:translateY(calc(var(--depth,0) * -1px + 3px)) scale(.96);
+    transition-duration:.07s;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.98),
+      inset 2px 0 3px rgba(255,255,255,.55),
+      inset -2px 0 4px rgba(110,74,32,.16),
+      inset 0 -3px 5px rgba(110,74,32,.22),
+      0 1px 0 color-mix(in srgb, var(--tedge,#d9c9a3) 68%, #6b4a1f),
+      0 2px 3px rgba(43,66,24,.32);
+  }
   .tile.covered{ pointer-events:none; }
-  .tile.covered .tile-inner{ filter:brightness(.58) saturate(.75); }
+  .tile.covered .tile-inner{
+    filter:brightness(.58) saturate(.75);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.5),
+      inset 0 -3px 5px rgba(60,40,15,.25),
+      0 calc(2px + var(--depth,0) * 1px) 0 color-mix(in srgb, var(--tedge,#d9c9a3) 45%, #4a3413),
+      0 calc(4px + var(--depth,0) * 1.5px) calc(6px + var(--depth,0) * 1.5px) rgba(35,50,18,.32);
+  }
   .tile:disabled{ color:inherit; }
   .tile.gone{ pointer-events:none; }
-  .tile.gone .tile-inner{ opacity:0; transform:scale(.4); }
+  .tile.gone .tile-inner{ opacity:0; transform:translateY(calc(var(--depth,0) * -1px)) scale(.4); }
   .tile.flip .tile-inner{ animation:flip .4s ease; }
-  @keyframes flip{ 0%{ transform:rotateY(0);} 50%{ transform:rotateY(90deg);} 100%{ transform:rotateY(0);} }
+  @keyframes flip{
+    0%{ transform:translateY(calc(var(--depth,0) * -1px)) rotateY(0); }
+    50%{ transform:translateY(calc(var(--depth,0) * -1px)) rotateY(90deg); }
+    100%{ transform:translateY(calc(var(--depth,0) * -1px)) rotateY(0); }
+  }
   .tile.hint{ z-index:999 !important; }
   .tile.hint .tile-inner{ animation:hintpulse .48s ease 4; }
   @keyframes hintpulse{
-    0%,100%{ outline:0 solid #fff; transform:translateY(0) scale(1); }
-    50%{ outline:4px solid #fff; transform:translateY(-5px) scale(1.09); filter:brightness(1.16) saturate(1.2); }
+    0%,100%{ outline:0 solid #fff; transform:translateY(calc(var(--depth,0) * -1px)) scale(1); }
+    50%{ outline:4px solid #fff; transform:translateY(calc(var(--depth,0) * -1px - 5px)) scale(1.09); filter:brightness(1.16) saturate(1.2); }
   }
   .tile.newfree .tile-inner{ animation:revealsparkle .62s ease; }
   @keyframes revealsparkle{
-    0%{ filter:brightness(1.75) saturate(1.35); transform:scale(.9); }
-    55%{ filter:brightness(1.28); transform:scale(1.07); }
-    100%{ filter:brightness(1.04); transform:scale(1); }
+    0%{ filter:brightness(1.75) saturate(1.35); transform:translateY(calc(var(--depth,0) * -1px)) scale(.9); }
+    55%{ filter:brightness(1.28) saturate(1.1); transform:translateY(calc(var(--depth,0) * -1px)) scale(1.07); }
+    100%{ filter:brightness(1.04) saturate(1.06); transform:translateY(calc(var(--depth,0) * -1px)) scale(1); }
   }
 
   /* holding + slot */
@@ -175,10 +349,19 @@
   .holding-label{ font-size:13px; font-weight:700; color:#3f6128; background:rgba(255,255,255,.6); padding:4px 10px; border-radius:999px; }
   .hold-tile{
     width:48px; height:48px; min-height:48px; border:0; cursor:pointer; border-radius:13px; font-size:27px;
-    background:var(--tbg,#fff8e7); box-shadow:0 3px 0 var(--tedge,#d9c9a3), 0 5px 8px rgba(40,70,25,.3);
     display:flex; align-items:center; justify-content:center; padding:0;
   }
-  .hold-tile:active{ transform:scale(.93); }
+  .hold-tile:active{
+    transform:translateY(3px) scale(.96);
+    transition-duration:.07s;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.98),
+      inset 2px 0 3px rgba(255,255,255,.55),
+      inset -2px 0 4px rgba(110,74,32,.16),
+      inset 0 -3px 5px rgba(110,74,32,.22),
+      0 1px 0 color-mix(in srgb, var(--tedge,#d9c9a3) 68%, #6b4a1f),
+      0 2px 3px rgba(43,66,24,.32);
+  }
   .slotbar{
     background:#8a5a33; border-radius:18px; padding:9px;
     box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 6px 16px rgba(80,50,20,.3);
@@ -196,14 +379,22 @@
   }
   .slot-tile{
     width:100%; height:100%; border-radius:13px; font-size:clamp(22px,7.2vw,34px); line-height:1;
-    background:var(--tbg,#fff8e7); box-shadow:0 3px 0 var(--tedge,#d9c9a3);
     display:flex; align-items:center; justify-content:center; user-select:none;
   }
   .slot-tile.pop{ animation:pop .3s ease forwards; }
   @keyframes pop{ 40%{ transform:scale(1.25) rotate(-4deg);} 100%{ transform:scale(0) rotate(10deg); opacity:0;} }
   .slot-tile.land{ animation:land .18s ease; }
   @keyframes land{ 0%{ transform:scale(1.18);} 100%{ transform:scale(1);} }
-  .slot-tile.pair{ animation:pairwiggle .72s ease-in-out infinite; box-shadow:0 3px 0 var(--tedge,#d9c9a3), 0 0 0 2px rgba(255,255,255,.85), 0 0 14px rgba(255,205,60,.85); }
+  .slot-tile.pair{
+    animation:pairwiggle .72s ease-in-out infinite;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.98),
+      inset 2px 0 3px rgba(255,255,255,.55),
+      inset -2px 0 4px rgba(110,74,32,.16),
+      inset 0 -4px 6px rgba(110,74,32,.20),
+      0 3px 0 color-mix(in srgb, var(--tedge,#d9c9a3) 68%, #6b4a1f),
+      0 0 0 2px rgba(255,255,255,.85), 0 0 14px rgba(255,205,60,.85);
+  }
   @keyframes pairwiggle{ 0%,100%{ transform:rotate(-1.6deg) scale(1);} 50%{ transform:rotate(1.6deg) scale(1.045);} }
   .slotbar.warn .cell.empty,.slotbar.danger .cell.empty{ animation:emptyblink .55s ease infinite alternate; }
   @keyframes emptyblink{ from{ background:rgba(0,0,0,.22);} to{ background:rgba(255,255,255,.34);} }
@@ -253,7 +444,6 @@
   .fly{
     position:fixed; z-index:60; pointer-events:none; border-radius:20%;
     display:flex; align-items:center; justify-content:center; line-height:1;
-    background:var(--tbg,#fff8e7); box-shadow:0 4px 0 var(--tedge,#d9c9a3), 0 10px 16px rgba(40,70,25,.4);
     transition:left .24s cubic-bezier(.3,.7,.4,1), top .24s cubic-bezier(.3,.7,.4,1), width .24s ease, height .24s ease, font-size .24s ease;
   }
   .particle{ position:fixed; z-index:61; pointer-events:none; border-radius:50%; animation:burst .55s ease-out forwards; }
@@ -325,7 +515,54 @@
   <div class="cloud" style="width:140px;height:36px;top:2%;animation-duration:95s;animation-delay:-60s;"></div>
 </div>
 
-<div class="wrap">
+<div id="loader" role="status" aria-label="游戏加载中">
+  <div class="loader-fox" aria-hidden="true">🦊</div>
+  <div class="loader-title">郭了个郭</div>
+  <div class="author-badge">✍️ 作者小郭</div>
+  <div class="loader-tiles" aria-hidden="true"><span>🍀</span><span>🥕</span><span>🍎</span><span>🌽</span><span>🍓</span></div>
+  <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  <div class="loader-pct" id="loaderPct">加载中… 0%</div>
+  <div class="loader-tip" id="loaderTip">小狐狸正在把牌堆好…</div>
+</div>
+<noscript><style>#loader{display:none}#menu{display:flex !important}</style></noscript>
+
+<main id="menu" class="screen-hidden">
+  <div class="menu-hero">
+    <div class="menu-fox" aria-hidden="true">🦊</div>
+    <div class="menu-title">郭了个郭</div>
+    <div class="author-badge">✍️ 作者小郭</div>
+    <p class="menu-sub">点亮着的方块移入槽位，凑齐 3 个相同就消除。<br>选个模式，开始玩吧！</p>
+  </div>
+  <div class="mode-list">
+    <button class="mode-btn" id="menuSingle" type="button">
+      <span class="mode-icon" aria-hidden="true">🦊</span>
+      <span class="mode-text">
+        <span class="mode-name">单人模式</span>
+        <span class="mode-desc">经典 6 关，越往后越像死局，第六关「千牌绝境」有神秘惊喜</span>
+      </span>
+      <span class="mode-arrow" aria-hidden="true">›</span>
+    </button>
+    <a class="mode-btn online" id="menuOnline" href="https://xiaoguogame.github.io/guo/pk.html">
+      <span class="mode-icon" aria-hidden="true">⚔️</span>
+      <span class="mode-text">
+        <span class="mode-name">联机模式</span>
+        <span class="mode-desc">2–4 个朋友开房对决，同一副牌同时消，还能给对手使坏</span>
+      </span>
+      <span class="mode-arrow" aria-hidden="true">›</span>
+    </a>
+    <button class="mode-btn training" id="menuTraining" type="button">
+      <span class="mode-icon" aria-hidden="true">⭐</span>
+      <span class="mode-text">
+        <span class="mode-name">练级模式</span>
+        <span class="mode-desc" id="menuTrainingDesc">无限关卡逐级推进，通关得经验升级，从菜鸡练到郭神</span>
+      </span>
+      <span class="mode-arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+  <p class="menu-foot">槽位只有 7 格，填满就输啦。练级进度会自动存档，刷新不丢。</p>
+</main>
+
+<div class="wrap screen-hidden" id="gameWrap">
   <div class="titlebar">
     <div class="title-left">
       <div class="game-name">郭了个郭 <span>🦊</span></div>
@@ -336,7 +573,12 @@
     <button class="iconbtn" id="restartBtn" aria-label="重新开始本关">↻</button>
   </div>
 
-  <div class="topbar">
+  <div class="modebar">
+    <button class="back-btn" id="backBtn" type="button">← 主菜单</button>
+    <span class="mode-label" id="modeLabel">单人模式</span>
+  </div>
+
+  <div class="topbar" id="tabsRow">
     <div class="tabs" role="tablist" aria-label="关卡选择">
       <button class="tab active" id="tab1" role="tab">第 1 关<small>热身</small></button>
       <button class="tab" id="tab2" role="tab">第 2 关<small>地狱</small></button>
@@ -345,6 +587,16 @@
       <button class="tab" id="tab5" role="tab">第 5 关<small>牌山牌海</small></button>
       <button class="tab" id="tab6" role="tab">第 6 关<small>千牌绝境</small></button>
     </div>
+  </div>
+
+  <div class="training-hud screen-hidden" id="trainingHud">
+    <div class="training-hud-top">
+      <span class="hud-lv" id="hudLv">Lv.1</span>
+      <span class="hud-title" id="hudTitle">菜鸡</span>
+      <span class="hud-stage" id="hudStage">练级第 1 关</span>
+    </div>
+    <div class="xp-bar"><div class="xp-fill" id="hudXpFill"></div></div>
+    <div class="hud-xp" id="hudXpText">经验 0 / 80</div>
   </div>
 
   <div class="status" id="statusCard">
@@ -392,7 +644,7 @@
     </button>
   </div>
 
-  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起难度是递进的：开局表面就有现成的三张、顺着消很舒服，越往深处挖新图案越多、第三张埋得越深，越玩越像死局，场上慢慢就看不到 3 张一样的了。关卡越往后，这种中途变死局的概率越高，第六关最高。输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
+  <p class="howto" id="howtoText">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起难度是递进的：开局表面就有现成的三张、顺着消很舒服，越往深处挖新图案越多、第三张埋得越深，越玩越像死局，场上慢慢就看不到 3 张一样的了。关卡越往后，这种中途变死局的概率越高，第六关最高。输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
@@ -472,9 +724,59 @@
   }
 
   var level = 1;
+  var mode = "single";   // "single" | "training" (online jumps to the versus page)
+  var singleLevel = 1;
+  // Training progress is saved so a refresh keeps the player's level.
+  var TRAINING_KEY = "guolegeguo-training-v1";
+  var training = { stage:1, lv:1, xp:0, wins:0 };
+  function xpNeed(lv){ return 80 + (lv - 1) * 40; }
+  function titleForLv(lv){
+    if (lv >= 30) return "郭神";
+    if (lv >= 20) return "牌神";
+    if (lv >= 16) return "大牌王";
+    if (lv >= 12) return "小牌王";
+    if (lv >= 8) return "牌场老手";
+    if (lv >= 5) return "熟练牌手";
+    if (lv >= 3) return "新手牌手";
+    return "菜鸡";
+  }
+  function toolBonus(){ return training.lv >= 11 ? 2 : training.lv >= 6 ? 1 : 0; }
+  function loadTraining(){
+    try{
+      var raw = localStorage.getItem(TRAINING_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+      training.stage = Math.max(1, Math.min(9999, Math.floor(saved.stage) || 1));
+      training.lv = Math.max(1, Math.min(999, Math.floor(saved.lv) || 1));
+      training.xp = Math.max(0, Math.floor(saved.xp) || 0);
+      training.wins = Math.max(0, Math.floor(saved.wins) || 0);
+      while (training.xp >= xpNeed(training.lv)){
+        training.xp -= xpNeed(training.lv);
+        training.lv++;
+      }
+    }catch(e){}
+  }
+  function saveTraining(){
+    try{ localStorage.setItem(TRAINING_KEY, JSON.stringify(training)); }catch(e){}
+  }
+  function updateTrainingUI(){
+    var need = xpNeed(training.lv);
+    document.getElementById("menuTrainingDesc").textContent =
+      "练级第 " + training.stage + " 关 · Lv." + training.lv + " " + titleForLv(training.lv) +
+      " · 经验 " + training.xp + "/" + need + "，无限升级";
+    document.getElementById("hudLv").textContent = "Lv." + training.lv;
+    document.getElementById("hudTitle").textContent = titleForLv(training.lv);
+    document.getElementById("hudStage").textContent = "练级第 " + training.stage + " 关";
+    document.getElementById("hudXpFill").style.width =
+      Math.min(100, training.xp / need * 100) + "%";
+    document.getElementById("hudXpText").textContent =
+      "经验 " + training.xp + " / " + need + " · 距离升级还差 " + (need - training.xp) +
+      " · 道具每种 " + (1 + toolBonus()) + " 次";
+  }
   var tiles = [];        // {id,x,y,z,type,state,el}
   var posIndex = {};     // "x2,y2" -> tiles there, for fast cover checks at 1000+ tiles
-  function noTools(){ return level >= 4; }
+  function noTools(){ return mode === "single" && level >= 4; }
   var slot = [];         // tile ids, display order
   var holding = [];      // tile ids
   var history = [];      // picked tile ids
@@ -885,17 +1187,89 @@
     }
   }
 
-  function startLevel(lv){
-    level = lv;
-    var gen = genPositions(lv);
+  function genTraining(stage){
+    // Endless stages: 30 tiles to start, +12 a stage, capped at 234;
+    // pattern types grow from 8 to a cap of 24. The deal is the friendly
+    // slot-safe one (deadly:false, like the warm-up level), so every
+    // stage is guaranteed solvable — no progressive dead-end trap here.
+    var totalTiles = Math.min(234, 30 + (stage - 1) * 12);
+    var typeCount = Math.min(24, 7 + stage);
+    var layout =
+      totalTiles <= 42  ? { cols:6, rows:7,  layers:3 } :
+      totalTiles <= 66  ? { cols:7, rows:8,  layers:4 } :
+      totalTiles <= 102 ? { cols:7, rows:9,  layers:5 } :
+      totalTiles <= 150 ? { cols:8, rows:10, layers:6 } :
+      totalTiles <= 198 ? { cols:9, rows:11, layers:7 } :
+                          { cols:9, rows:12, layers:8 };
+    var cols = layout.cols, rows = layout.rows, layers = layout.layers;
+    // Split the tiles over the layers, heavier at the bottom, exact total.
+    var weights = [], weightSum = 0;
+    for (var z = 0; z < layers; z++){
+      var w = layers - z * 0.55;
+      weights.push(w); weightSum += w;
+    }
+    var counts = weights.map(function(w){ return Math.floor(totalTiles * w / weightSum); });
+    var dealtCount = counts.reduce(function(s, c){ return s + c; }, 0);
+    var remainders = weights.map(function(w, i){
+      return { i:i, r:totalTiles * w / weightSum - counts[i] };
+    }).sort(function(a, b){ return b.r - a.r; });
+    for (var k = 0; dealtCount < totalTiles; k++, dealtCount++){
+      counts[remainders[k % layers].i]++;
+    }
+    var pos = [], below = [];
+    counts.forEach(function(count, layer){
+      var off = (layer % 2 === 1) ? 0.5 : 0;
+      var cand = [];
+      for (var x = off; x < cols - off - 0.01; x += 1){
+        for (var y = off; y < rows - off - 0.01; y += 1){
+          var dx = (x - (cols-1)/2) / cols, dy = (y - (rows-1)/2) / rows;
+          var cw = 2.4 - Math.sqrt(dx*dx + dy*dy) * 2.2;
+          if (layer > 0){
+            var overlaps = below.some(function(b){ return Math.abs(b.x-x) < 0.99 && Math.abs(b.y-y) < 0.99; });
+            cw *= overlaps ? 3 : 0.15;
+          }
+          cand.push({ x:x, y:y, z:layer, w:Math.max(cw, 0.05) });
+        }
+      }
+      var placed = [];
+      for (var n = 0; n < count && cand.length; n++){
+        var sum = cand.reduce(function(s, c){ return s + c.w; }, 0);
+        var r = Math.random() * sum, idx = 0;
+        while (idx < cand.length - 1 && (r -= cand[idx].w) > 0) idx++;
+        placed.push(cand.splice(idx, 1)[0]);
+      }
+      placed.forEach(function(p){ pos.push({ x:p.x, y:p.y, z:p.z }); });
+      below = placed;
+    });
+    return { cols:cols, rows:rows, pos:pos, maxOpen:3, newWeight:0.6,
+             completeWeight:2, typeMin:typeCount, typeMax:typeCount, deadly:false };
+  }
+
+  var singleHowto = document.getElementById("howtoText").innerHTML;
+  function updateModeChrome(){
+    var isTraining = mode === "training";
+    document.getElementById("tabsRow").classList.toggle("screen-hidden", isTraining);
+    document.getElementById("trainingHud").classList.toggle("screen-hidden", !isTraining);
+    document.getElementById("surrenderBtn").classList.toggle("screen-hidden", isTraining);
+    document.getElementById("modeLabel").textContent = isTraining ?
+      "练级模式 · 第 " + training.stage + " 关" : "单人模式 · 第 " + level + " 关";
+    document.getElementById("howtoText").innerHTML = isTraining ?
+      "练级模式：无限关卡逐级推进，牌量从 30 块起每关 +12、封顶 234 块，图案从 8 种递增到 24 种，每一关都保证有解。通关得经验（30 + 关卡×5 + 最高连消×2），升级换称号：菜鸡 → 新手牌手 → 熟练牌手 → 牌场老手 → 小牌王 → 大牌王 → 牌神 → 郭神。每升 5 级道具次数 +1（Lv.6 起每种 2 次、Lv.11 起每种 3 次封顶）。进度自动存档，刷新不丢。" :
+      singleHowto;
+    updateTrainingUI();
+  }
+
+  function setupBoard(gen){
     var types = assignTypes(gen.pos, gen);
     tiles = gen.pos.map(function(p, i){
       return { id:i, x:p.x, y:p.y, z:p.z, type:types[i], state:"board", el:null };
     });
     slot = []; holding = []; history = [];
-    // Levels 1-3 start with one of each prop; from level 4 on there are
-    // no tools at all.
-    tools = noTools() ? { move:0, undo:0, shuffle:0 } : { move:1, undo:1, shuffle:1 };
+    // Single levels 1-3 start with one of each prop; from level 4 on
+    // there are no tools at all. Training starts with 1 + level bonus.
+    var toolCount = mode === "training" ? 1 + toolBonus() : 1;
+    tools = noTools() ? { move:0, undo:0, shuffle:0 }
+                      : { move:toolCount, undo:toolCount, shuffle:toolCount };
     posIndex = {};
     tiles.forEach(function(t){
       var key = (t.x*2) + "," + (t.y*2);
@@ -908,10 +1282,6 @@
     toastEl.classList.remove("show");
     lock = false; over = false; surrendered = false; startAt = null;
     clearInterval(timerInt); timerEl.textContent = "0:00";
-
-    for (var tn = 1; tn <= 6; tn++){
-      document.getElementById("tab" + tn).classList.toggle("active", lv === tn);
-    }
 
     boardEl.innerHTML = "";
     boardEl.style.aspectRatio = gen.cols + " / " + gen.rows;
@@ -930,6 +1300,7 @@
       inner.textContent = TYPES[t.type].e;
       inner.style.setProperty("--tbg", TYPES[t.type].bg);
       inner.style.setProperty("--tedge", TYPES[t.type].edge);
+      inner.style.setProperty("--depth", t.z);
       b.appendChild(inner);
       b.addEventListener("click", function(){ pickTile(t); });
       b.addEventListener("keydown", function(ev){
@@ -938,7 +1309,17 @@
       t.el = b;
       boardEl.appendChild(b);
     });
+  }
 
+  function startLevel(lv){
+    mode = "single";
+    level = lv;
+    singleLevel = lv;
+    updateModeChrome();
+    setupBoard(genPositions(lv));
+    for (var tn = 1; tn <= 6; tn++){
+      document.getElementById("tab" + tn).classList.toggle("active", lv === tn);
+    }
     say(lv === 1 ? "点三块一样的就能消除！" :
         lv === 2 ? "地狱第二关：129 块，开局先顺着消，越往后越像死局…" :
         lv === 3 ? "噩梦第三关：189 块，开局是顺风，后面第三张越埋越深…" :
@@ -957,6 +1338,39 @@
             } }
         ]);
     } else if (noTools()) toast("🚫 本关无道具可供使用", "danger", 2600);
+  }
+
+  function startTraining(stage){
+    mode = "training";
+    training.stage = Math.max(1, stage);
+    saveTraining();
+    updateModeChrome();
+    setupBoard(genTraining(training.stage));
+    say("练级第 " + training.stage + " 关：" + total + " 块，通关得经验，Lv." +
+        training.lv + " " + titleForLv(training.lv) + "冲冲冲！",
+        "happy", "⭐");
+    renderAll();
+    updateTrainingUI();
+  }
+
+  function restartCurrent(){
+    if (mode === "training") startTraining(training.stage);
+    else startLevel(level);
+  }
+
+  function showMenu(){
+    overlayEl.classList.remove("show");
+    clearInterval(timerInt);
+    lock = false;
+    document.getElementById("gameWrap").classList.add("screen-hidden");
+    document.getElementById("menu").classList.remove("screen-hidden");
+    updateTrainingUI();
+    window.scrollTo(0, 0);
+  }
+  function showGame(){
+    document.getElementById("menu").classList.add("screen-hidden");
+    document.getElementById("gameWrap").classList.remove("screen-hidden");
+    window.scrollTo(0, 0);
   }
 
   /* ---------- game logic ---------- */
@@ -1130,6 +1544,7 @@
       clone.textContent = TYPES[t.type].e;
       clone.style.setProperty("--tbg", TYPES[t.type].bg);
       clone.style.setProperty("--tedge", TYPES[t.type].edge);
+      clone.style.setProperty("--depth", 2);
       clone.style.left = from.left + "px";
       clone.style.top = from.top + "px";
       clone.style.width = from.width + "px";
@@ -1422,6 +1837,45 @@
     sfx.win();
     vibrate([70,60,70,60,160]);
     setMood("excited", "👑", 60000);
+    if (mode === "training"){
+      var clearedStage = training.stage;
+      var gain = 30 + clearedStage * 5 + maxCombo * 2;
+      var oldLv = training.lv;
+      training.xp += gain;
+      while (training.xp >= xpNeed(training.lv)){
+        training.xp -= xpNeed(training.lv);
+        training.lv++;
+      }
+      training.wins++;
+      training.stage = clearedStage + 1;
+      saveTraining();
+      updateModeChrome();
+      var leveled = training.lv > oldLv;
+      toast(leveled ? "🎉 升级啦！Lv." + training.lv + " " + titleForLv(training.lv) + "（+" + gain + " 经验）"
+                    : "⭐ 通关啦！+" + gain + " 经验", "milestone", 3000);
+      confettiRain();
+      if (leveled) setTimeout(confettiRain, 800);
+      say(leveled ? "升级啦！现在是 Lv." + training.lv + " " + titleForLv(training.lv) + "！"
+                  : "练级第 " + clearedStage + " 关通过，经验 +" + gain + "！",
+          "excited", leveled ? "👑" : "⭐");
+      showModal(leveled ? "👑" : "⭐",
+        leveled ? "升级！Lv." + training.lv + " " + titleForLv(training.lv)
+                : "练级第 " + clearedStage + " 关通过！",
+        "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消，获得 " + gain + " 经验。" +
+        (leveled ? "恭喜升到 Lv." + training.lv + "，称号「" + titleForLv(training.lv) + "」" +
+                   (toolBonus() > 0 ? "，道具每种 " + (1 + toolBonus()) + " 次。" : "。") : "") +
+        "现在 Lv." + training.lv + " " + titleForLv(training.lv) + "，经验 " + training.xp + "/" + xpNeed(training.lv) +
+        "。下一关练级第 " + training.stage + " 关：" +
+        Math.min(234, 30 + (training.stage - 1) * 12) + " 块、" +
+        Math.min(24, 7 + training.stage) + " 种图案，进度已存档。",
+        [
+          { label:"挑战练级第 " + training.stage + " 关 ⭐", onClick:function(){ startTraining(training.stage); } },
+          { label:"返回主菜单", ghost:true, onClick:function(){ showMenu(); } }
+        ]);
+      renderAll();
+      updateTrainingUI();
+      return;
+    }
     toast(level === 6 ? "🩲 惊喜揭晓：灭霸的裤头！最高 " + maxCombo + " 连消" :
           surrendered ? "🏳️ 认输成功，本关通过！" :
                         "🎉 通关啦！最高 " + maxCombo + " 连消", "milestone", 3000);
@@ -1467,7 +1921,7 @@
       say("槽位满了！移出道具能救命。", "worried", "😱");
       toast("😱 槽位满了，还有救命道具", "danger", 2400);
       showModal("😱", "槽位满了！",
-        "已经消除了 " + pct + "%。不过你还有一次「移出」道具，可以把 3 块挪到暂存区继续战斗。",
+        "已经消除了 " + pct + "%。不过你还有「移出」道具，可以把 3 块挪到暂存区继续战斗。",
         [
           { label:"📤 用移出救命", onClick:async function(){
               tools.move--;
@@ -1478,13 +1932,27 @@
               say("得救了！先消除别的，再点暂存块放回。", "happy", "😌");
               renderAll();
             } },
-          { label:"重新开始", ghost:true, onClick:function(){ startLevel(level); } }
+          { label:"重新开始", ghost:true, onClick:function(){ restartCurrent(); } }
         ]);
     } else {
       over = true;
       clearInterval(timerInt);
       setMood("sad", "💔", 60000);
       toast(pct >= 90 ? "💔 就差最后 " + remainingTotal() + " 块！" : "🦊 槽位满啦，本局结束", "danger", 2600);
+      if (mode === "training"){
+        say(pct >= 90 ? "就差最后 " + remainingTotal() + " 块，太可惜啦！" :
+            "练级第 " + training.stage + " 关没过，再试一次！", "sad", "💔");
+        showModal("🦊", "练级第 " + training.stage + " 关未通过",
+          "槽位填满了，本局消除了 " + pct + "%（" + eliminated + "/" + total + " 块），最高 " + maxCombo +
+          " 连消，坚持了 " + elapsedText() + "。这一关保证有解，换个顺序先凑成对的图案试试。你的 Lv." +
+          training.lv + " " + titleForLv(training.lv) + " 和经验都已存档，不会丢。",
+          [
+            { label:"重试练级第 " + training.stage + " 关", onClick:function(){ startTraining(training.stage); } },
+            { label:"返回主菜单", ghost:true, onClick:function(){ showMenu(); } }
+          ]);
+        renderAll();
+        return;
+      }
       say(pct >= 90 ? "就差最后 " + remainingTotal() + " 块，太可惜啦！" :
           level === 6 ? "千牌绝境，名副其实…" :
           level === 5 ? "牌山牌海把你淹没了…" :
@@ -1512,7 +1980,7 @@
     for (var i = 0; i < 26; i++){
       var s = document.createElement("div");
       s.className = "rain";
-      s.textContent = (level === 6 && over ? ["🩲","🦊","🎉","⭐"] : ["🦊","🎉","🌿","⭐"])[i % 4];
+      s.textContent = (mode === "single" && level === 6 && over ? ["🩲","🦊","🎉","⭐"] : ["🦊","🎉","🌿","⭐"])[i % 4];
       s.style.left = Math.random() * 96 + "vw";
       s.style.fontSize = (22 + Math.random() * 26) + "px";
       s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
@@ -1613,6 +2081,7 @@
       !over && slot.length >= 6 && pairs.length === 0 && tools.undo > 0 && canUndo);
     document.getElementById("toolShuffle").classList.toggle("urgent",
       !over && slot.length >= 5 && pairs.length > 0 && freeOfType(pairs[0]).length === 0 && tools.shuffle > 0);
+    if (mode === "training") updateTrainingUI();
     refreshMood();
   }
   function renderAll(){ renderBoard(); renderSlot(); renderHolding(); renderHUD(); }
@@ -1621,14 +2090,29 @@
   for (var lv2 = 1; lv2 <= 6; lv2++){
     (function(n){
       document.getElementById("tab" + n).addEventListener("click", function(){
-        if (level !== n) startLevel(n);
+        if (mode === "single" && level !== n) startLevel(n);
       });
     })(lv2);
   }
-  document.getElementById("restartBtn").addEventListener("click", function(){ startLevel(level); });
+  document.getElementById("menuSingle").addEventListener("click", function(){
+    sfx.tool();
+    showGame();
+    startLevel(singleLevel);
+  });
+  document.getElementById("menuTraining").addEventListener("click", function(){
+    sfx.tool();
+    showGame();
+    startTraining(training.stage);
+  });
+  document.getElementById("backBtn").addEventListener("click", function(){
+    if (lock) return;
+    showMenu();
+  });
+  document.getElementById("restartBtn").addEventListener("click", function(){ restartCurrent(); });
   // 举白旗认输：直接通过本关，走正常通关流程（下一关 / 第六关惊喜照常）。
+  // 练级模式隐藏此按钮，这里再挡一层，防止练级刷经验。
   document.getElementById("surrenderBtn").addEventListener("click", function(){
-    if (lock || over || overlayEl.classList.contains("show")) return;
+    if (mode !== "single" || lock || over || overlayEl.classList.contains("show")) return;
     surrendered = true;
     clearHints();
     tiles.forEach(function(t){ t.state = "gone"; });
@@ -1643,7 +2127,33 @@
     if (soundOn) sfx.tool();
   });
 
-  startLevel(1);
+  /* ---------- boot: brand loading screen, then the main menu ---------- */
+  loadTraining();
+  updateTrainingUI();
+  startLevel(1);   // pre-deal the warm-up behind the menu
+  (function runLoader(){
+    var loaderEl = document.getElementById("loader");
+    var fillEl = document.getElementById("loaderFill");
+    var pctEl = document.getElementById("loaderPct");
+    var tipEl = document.getElementById("loaderTip");
+    var tips = ["小狐狸正在把牌堆好…", "凑齐 3 个相同图案就能消除", "练级模式通关得经验，刷新不丢"];
+    var reduced = false;
+    try{ reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+    var duration = reduced ? 350 : 1100;
+    var startedAt = Date.now();
+    var timer = setInterval(function(){
+      var pct = Math.min(100, Math.round((Date.now() - startedAt) / duration * 100));
+      fillEl.style.width = pct + "%";
+      pctEl.textContent = "加载中… " + pct + "%";
+      tipEl.textContent = tips[pct < 40 ? 0 : pct < 78 ? 1 : 2];
+      if (pct >= 100){
+        clearInterval(timer);
+        document.getElementById("menu").classList.remove("screen-hidden");
+        loaderEl.classList.add("done");
+        setTimeout(function(){ loaderEl.remove(); }, 450);
+      }
+    }, 30);
+  })();
 })();
 </script>
 </body>

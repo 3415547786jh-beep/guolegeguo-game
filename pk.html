@@ -32,13 +32,64 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
 .player.me{outline:2px solid #ff8a1e}
 .player.dead{opacity:.55}
 #board{position:relative;width:100%;aspect-ratio:7/8.4;background:rgba(255,255,255,.35);border-radius:14px;margin:6px 0}
-.tile{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:18%;border:2px solid;cursor:pointer;user-select:none;transition:filter .15s;box-shadow:0 2px 3px rgba(0,0,0,.25)}
-.tile.covered{filter:brightness(.62) saturate(.7)}
-.tile:active{transform:scale(.94)}
+.tile{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+/* 3D acrylic / mahjong tile face — shared by single, training and pk */
+.tile,.slotcell.filled{
+  --depth:0;
+  position:relative;overflow:hidden;isolation:isolate;
+  border-radius:18%;
+  border:1px solid rgba(101,72,28,.22);
+  background:
+    radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.55) 26%,rgba(255,255,255,0) 52%),
+    linear-gradient(145deg,rgba(255,255,255,.92) 0%,var(--tbg,#fff8e7) 34%,var(--tbg,#fff8e7) 62%,rgba(146,104,44,.20) 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.98),
+    inset 2px 0 3px rgba(255,255,255,.55),
+    inset -2px 0 4px rgba(101,72,28,.16),
+    inset 0 -4px 6px rgba(101,72,28,.20),
+    0 calc(3px + var(--depth)*1.4px) 0 color-mix(in srgb,var(--tedge,#d9c9a3) 68%,#6b4a1f),
+    0 calc(5px + var(--depth)*1.8px) 0 rgba(74,50,18,.20),
+    0 calc(8px + var(--depth)*3px) calc(9px + var(--depth)*3px) rgba(43,66,24,.38);
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 -1px 1px rgba(74,50,18,.28);
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.35)) saturate(1.06);
+  transform:translateY(calc(var(--depth)*-1px));
+  transition:transform .18s cubic-bezier(.2,1.7,.4,1),box-shadow .18s ease,filter .15s ease;
+}
+.tile::before,.slotcell.filled::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,0) 48%,rgba(101,72,28,.10) 100%);
+}
+.tile::after,.slotcell.filled::after{
+  content:"";position:absolute;inset:7%;z-index:1;pointer-events:none;border-radius:14%;
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 -2px 3px rgba(101,72,28,.16);
+}
+.tile.covered{
+  filter:brightness(.60) saturate(.72);
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.55),
+    inset 0 -3px 5px rgba(101,72,28,.25),
+    0 2px 0 color-mix(in srgb,var(--tedge,#d9c9a3) 55%,#4c3517),
+    0 4px 6px rgba(43,66,24,.30);
+}
+.tile:not(.covered):active{
+  transform:translateY(calc(3px - var(--depth)*1px)) scale(.96);
+  transition-duration:.07s;
+  box-shadow:
+    inset 0 2px 3px rgba(101,72,28,.22),
+    inset 0 -2px 3px rgba(255,255,255,.65),
+    0 1px 0 color-mix(in srgb,var(--tedge,#d9c9a3) 68%,#6b4a1f),
+    0 3px 5px rgba(43,66,24,.32);
+}
+.slotcell.filled{--depth:0}
+.slotcell.junk{
+  --tbg:#8a6a4a;--tedge:#5b4636;color:#fff;
+  background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.5),rgba(255,255,255,0) 52%),linear-gradient(145deg,#a07a52,#6e5136);
+}
+
 #slot{display:flex;gap:4px;background:rgba(90,60,20,.85);border-radius:12px;padding:6px;min-height:58px}
 .slotcell{flex:1;aspect-ratio:.82;background:rgba(255,255,255,.16);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid transparent}
-.slotcell.filled{border-color:rgba(255,255,255,.5)}
-.slotcell.junk{background:#5b4636}
+
 .attacks{display:flex;gap:8px;margin-top:10px}
 .attacks button{flex:1;font-size:14px;padding:11px 4px}
 #energyLine{text-align:center;font-weight:700;margin-top:8px;color:#2d6a1e}
@@ -247,7 +298,7 @@ function renderBoard(){
     const ty=TYPES[t.type];
     d.style.left=(t.x/COLS*100)+"%";d.style.top=(t.y/(ROWS+0.4)*100)+"%";
     d.style.width=(100/COLS*0.96)+"%";d.style.aspectRatio="0.86";
-    d.style.background=ty.bg;d.style.borderColor=ty.edge;
+    d.style.setProperty("--tbg",ty.bg);d.style.setProperty("--tedge",ty.edge);d.style.setProperty("--depth",t.z);
     d.style.fontSize="clamp(18px,6.2vw,30px)";d.style.zIndex=t.z+1;
     d.textContent=ty.e;
     d.onclick=()=>pick(t.id);
@@ -262,7 +313,7 @@ function renderSlot(){
     const s=slot[i];
     if(s){d.classList.add("filled");if(s.junk)d.classList.add("junk");
       d.textContent=s.junk?"💩":TYPES[s.type].e;
-      if(!s.junk)d.style.background=TYPES[s.type].bg;}
+      if(!s.junk){d.style.setProperty("--tbg",TYPES[s.type].bg);d.style.setProperty("--tedge",TYPES[s.type].edge);}}
     el.appendChild(d);
   }
 }
