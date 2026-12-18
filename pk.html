@@ -111,10 +111,13 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
 #caiji{text-align:center;font-size:40px;font-weight:900;color:#ff3d68;margin:10px 0;display:none}
 #winner{text-align:center;font-size:30px;font-weight:900;color:#f59e0b;margin:10px 0;display:none}
 .hidden{display:none!important}
+.topbar{display:flex;justify-content:flex-start;margin-bottom:2px}
+#backMenuBtn{padding:8px 14px;font-size:14px;border-radius:999px;min-height:38px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar"><button id="backMenuBtn" class="secondary">⬅️ 返回主菜单</button></div>
   <h1>⚔️ 郭了个郭·联机对决</h1>
   <div class="badge"><span>✍️ 作者小郭</span></div>
 
@@ -515,6 +518,14 @@ $("copyBtn").onclick=async()=>{
 $("rematchBtn").onclick=()=>{send({type:"ready",ready:true});
   $("rematchBtn").disabled=true;$("rematchBtn").textContent="⏳ 等其他人也点再来一局…";};
 $("backBtn").onclick=()=>{roomState="lobby";show("lobby");renderPlayers();};
+$("backMenuBtn").onclick=()=>{
+  if(roomState==="playing"&&!confirm("对局还没结束，离开会判负并退出房间，确定返回主菜单吗？"))return;
+  intentionalClose=true;clearTimeout(reconnectTimer);
+  send({type:"leave"});
+  sessionStorage.removeItem("versus");
+  if(ws){try{ws.close();}catch(e){}}
+  location.href="https://xiaoguogame.github.io/guo/";
+};
 </script>
 </body>
 </html>
