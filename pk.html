@@ -970,7 +970,7 @@ async function resolveHost(){
     const j=await r.json();
     if(j&&j.host)wsHost=j.host;
   }catch(e){}
-  if(!wsHost)wsHost="gpl-difficulty-fine-prefer.trycloudflare.com";
+  if(!wsHost)wsHost="application-delays-illinois-connection.trycloudflare.com";
   return wsHost;
 }
 let wsTryIdx=0,wsOpened=false;
@@ -980,7 +980,8 @@ async function connect(){
   const host=hosts[wsTryIdx%hosts.length];
   wsOpened=false;
   ws=new WebSocket("wss://"+host+"/versus-ws");
-  ws.onopen=()=>{wsOpened=true;wsTryIdx=0;
+  const openTimer=setTimeout(()=>{if(!wsOpened){try{ws.close();}catch(e){}}},5000);
+  ws.onopen=()=>{wsOpened=true;wsTryIdx=0;clearTimeout(openTimer);
     $("connHint").textContent="✅ 已连接";
     if(roomCode&&myPid){send({type:"join",code:roomCode,pid:myPid,name:$("nameInput").value});}
   };
