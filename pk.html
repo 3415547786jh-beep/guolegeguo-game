@@ -976,7 +976,7 @@ async function resolveHost(){
 let wsTryIdx=0,wsOpened=false;
 async function connect(){
   const tunnelHost=await resolveHost();
-  const hosts=[tunnelHost,"guolegeguo.duckdns.org:28486"].filter((h,i,a)=>h&&a.indexOf(h)===i);
+  const hosts=["guolegeguo.duckdns.org:28486",tunnelHost].filter((h,i,a)=>h&&a.indexOf(h)===i);
   const host=hosts[wsTryIdx%hosts.length];
   wsOpened=false;
   ws=new WebSocket("wss://"+host+"/versus-ws");
