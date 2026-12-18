@@ -31,12 +31,21 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#7bc24a,#ffb01e);border-radius:99px;transition:width .3s}
 .player.me{outline:2px solid #ff8a1e}
 .player.dead{opacity:.55}
-#board{position:relative;width:100%;aspect-ratio:7/8.4;background:rgba(255,255,255,.35);border-radius:14px;margin:6px 0}
+/* Board keeps a fixed 7:8.4 design ratio and scales to fit both the
+   column width and the viewport height, centred — wide desktop and
+   narrow phone screens show the whole board without tiles spilling
+   over the slot or the attack buttons. */
+#game{--boardw:100%}
+@media (min-width:700px){#game{--boardw:min(100%,calc((100dvh - 340px)*7/8.4))}}
+#board{position:relative;width:var(--boardw);aspect-ratio:7/8.4;background:rgba(255,255,255,.35);border-radius:14px;margin:6px auto;overflow:hidden;container-type:inline-size}
 .tile{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
-/* 3D acrylic / mahjong tile face — shared by single, training and pk */
+/* 3D acrylic / mahjong tile face — shared by single, training and pk.
+   NOTE: do not put position:relative in this shared rule — it would
+   override .tile{position:absolute} (same specificity, later rule)
+   and drop board tiles back into normal flow, scattering the board. */
 .tile,.slotcell.filled{
   --depth:0;
-  position:relative;overflow:hidden;isolation:isolate;
+  overflow:hidden;isolation:isolate;
   border-radius:18%;
   border:1px solid rgba(101,72,28,.22);
   background:
@@ -81,16 +90,16 @@ button.orange{background:#ff8a1e;box-shadow:0 3px 0 #c96a0d}
     0 1px 0 color-mix(in srgb,var(--tedge,#d9c9a3) 68%,#6b4a1f),
     0 3px 5px rgba(43,66,24,.32);
 }
-.slotcell.filled{--depth:0}
+.slotcell.filled{--depth:0;position:relative}
 .slotcell.junk{
   --tbg:#8a6a4a;--tedge:#5b4636;color:#fff;
   background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.5),rgba(255,255,255,0) 52%),linear-gradient(145deg,#a07a52,#6e5136);
 }
 
-#slot{display:flex;gap:4px;background:rgba(90,60,20,.85);border-radius:12px;padding:6px;min-height:58px}
+#slot{display:flex;gap:4px;background:rgba(90,60,20,.85);border-radius:12px;padding:6px;min-height:58px;width:var(--boardw);margin:0 auto}
 .slotcell{flex:1;aspect-ratio:.82;background:rgba(255,255,255,.16);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid transparent}
 
-.attacks{display:flex;gap:8px;margin-top:10px}
+.attacks{display:flex;gap:8px;margin:10px auto 0;width:var(--boardw)}
 .attacks button{flex:1;font-size:14px;padding:11px 4px}
 #energyLine{text-align:center;font-weight:700;margin-top:8px;color:#2d6a1e}
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:92vw;text-align:center}
@@ -299,7 +308,7 @@ function renderBoard(){
     d.style.left=(t.x/COLS*100)+"%";d.style.top=(t.y/(ROWS+0.4)*100)+"%";
     d.style.width=(100/COLS*0.96)+"%";d.style.aspectRatio="0.86";
     d.style.setProperty("--tbg",ty.bg);d.style.setProperty("--tedge",ty.edge);d.style.setProperty("--depth",t.z);
-    d.style.fontSize="clamp(18px,6.2vw,30px)";d.style.zIndex=t.z+1;
+    d.style.fontSize="7.8cqw";d.style.zIndex=t.z+1;
     d.textContent=ty.e;
     d.onclick=()=>pick(t.id);
     board.appendChild(d);
