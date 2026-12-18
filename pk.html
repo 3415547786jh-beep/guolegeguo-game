@@ -973,10 +973,14 @@ async function resolveHost(){
   if(!wsHost)wsHost="gpl-difficulty-fine-prefer.trycloudflare.com";
   return wsHost;
 }
+let wsTryIdx=0,wsOpened=false;
 async function connect(){
-  const host=await resolveHost();
+  const tunnelHost=await resolveHost();
+  const hosts=[tunnelHost,"guolegeguo.duckdns.org:28486"].filter((h,i,a)=>h&&a.indexOf(h)===i);
+  const host=hosts[wsTryIdx%hosts.length];
+  wsOpened=false;
   ws=new WebSocket("wss://"+host+"/versus-ws");
-  ws.onopen=()=>{
+  ws.onopen=()=>{wsOpened=true;wsTryIdx=0;
     $("connHint").textContent="✅ 已连接";
     if(roomCode&&myPid){send({type:"join",code:roomCode,pid:myPid,name:$("nameInput").value});}
   };
@@ -1041,6 +1045,7 @@ async function connect(){
   };
   ws.onclose=()=>{
     if(intentionalClose)return;
+    if(!wsOpened)wsTryIdx++;
     $("connHint").textContent="连接断开，重连中…";
     clearTimeout(reconnectTimer);
     wsHost=null;reconnectTimer=setTimeout(connect,1500);

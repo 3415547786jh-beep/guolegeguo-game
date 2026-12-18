@@ -100,13 +100,13 @@
   .loader-tiles>span{
     width:44px; aspect-ratio:1/1.15; border-radius:20%;
     display:flex; align-items:center; justify-content:center;
-    --tbg:#9ff9b1; --tedge:#16df3e; --tmain:#0a9927;
+    --tbg:#91f8a5; --tedge:#16df3e; --tmain:#0a9927;
     animation:bounce 1s ease-in-out infinite;
   }
-  .loader-tiles>span:nth-child(2){ animation-delay:.12s; --tbg:#f8bf91; --tedge:#df7016; --tmain:#994a0a; }
-  .loader-tiles>span:nth-child(3){ animation-delay:.24s; --tbg:#f6746f; --tedge:#df1d16; --tmain:#990f0a; }
-  .loader-tiles>span:nth-child(4){ animation-delay:.36s; --tbg:#f8ee91; --tedge:#dfcb16; --tmain:#998b0a; }
-  .loader-tiles>span:nth-child(5){ animation-delay:.48s; --tbg:#faaed1; --tedge:#df1674; --tmain:#990a4d; }
+  .loader-tiles>span:nth-child(2){ animation-delay:.12s; --tbg:#91f8f5; --tedge:#16dfd8; --tmain:#0a9995; }
+  .loader-tiles>span:nth-child(3){ animation-delay:.24s; --tbg:#f8bf91; --tedge:#df7016; --tmain:#994a0a; }
+  .loader-tiles>span:nth-child(4){ animation-delay:.36s; --tbg:#f6746f; --tedge:#df1d16; --tmain:#990f0a; }
+  .loader-tiles>span:nth-child(5){ animation-delay:.48s; --tbg:#f8ee91; --tedge:#dfcb16; --tmain:#998b0a; }
   .loader-bar{
     width:min(300px,74vw); height:14px; margin-top:var(--sp-2);
     background:var(--groove); border-radius:var(--r-pill); overflow:hidden;
@@ -397,10 +397,10 @@
     background-color:var(--tbg,#fff8e7);
     background-image:
       radial-gradient(95% 68% at 50% 44%,
-        color-mix(in srgb, var(--tmain,#f2b183) 40%, transparent), transparent 76%),
+        color-mix(in srgb, var(--tmain,#f2b183) 40%, transparent), transparent 72%),
       radial-gradient(125% 82% at 16% 0%, rgba(255,255,255,.98), rgba(255,255,255,0) 48%),
-      linear-gradient(158deg, #ffffff 0%, var(--tbg,#fff8e7) 16%, var(--tbg,#fff8e7) 62%,
-        color-mix(in srgb, var(--tbg,#fff8e7) 52%, var(--tmain,#f2b183)) 100%);
+      linear-gradient(158deg, #ffffff 0%, var(--tbg,#fff8e7) 16%, var(--tbg,#fff8e7) 58%,
+        color-mix(in srgb, var(--tbg,#fff8e7) 48%, var(--tmain,#f2b183) 52%) 100%);
     box-shadow:
       inset 0 2px 2px rgba(255,255,255,.98),
       inset 2px 0 3px rgba(255,255,255,.62),
@@ -446,7 +446,8 @@
       0 1.5px 2px color-mix(in srgb, var(--tmain,#f2b183) 38%, transparent),
       0 2.5px 0 rgba(255,255,255,.75);
   }
-  .tile-art{ width:94%; height:94%; display:block; filter:saturate(1.32) contrast(1.16) drop-shadow(0 1.5px 1px rgba(40,30,10,.35)); }
+  .tile-art{ width:92%; height:92%; display:block;
+    filter:saturate(1.32) contrast(1.16) drop-shadow(0 1.5px 1px rgba(40,30,10,.35)); }
   .tile-inner{
     width:100%; aspect-ratio:1/1.15; border-radius:20%;
     display:flex; align-items:center; justify-content:center;
@@ -1232,36 +1233,36 @@
      saturated accent; the face artwork is symbol #tile-art-<index>. */
   var TYPES = [
     {e:"🍀", n:"四叶草", bg:"#91f8a5", edge:"#16df3e", c:"#0a9927"},
-    {e:"🌿", n:"嫩叶", bg:"#91f8f5", edge:"#16dfd8", c:"#0a9995"},
+    {e:"🌿", n:"嫩叶",   bg:"#91f8f5", edge:"#16dfd8", c:"#0a9995"},
     {e:"🥕", n:"胡萝卜", bg:"#f8bf91", edge:"#df7016", c:"#994a0a"},
-    {e:"🍎", n:"苹果", bg:"#f6746f", edge:"#df1d16", c:"#990f0a"},
-    {e:"🌽", n:"玉米", bg:"#f8ee91", edge:"#dfcb16", c:"#998b0a"},
-    {e:"🍓", n:"草莓", bg:"#faaed1", edge:"#df1674", c:"#990a4d"},
-    {e:"🧀", n:"奶酪", bg:"#fae0ae", edge:"#df9c16", c:"#996a0a"},
+    {e:"🍎", n:"苹果",   bg:"#f6746f", edge:"#df1d16", c:"#990f0a"},
+    {e:"🌽", n:"玉米",   bg:"#f8ee91", edge:"#dfcb16", c:"#998b0a"},
+    {e:"🍓", n:"草莓",   bg:"#faaed1", edge:"#df1674", c:"#990a4d"},
+    {e:"🧀", n:"奶酪",   bg:"#fae0ae", edge:"#df9c16", c:"#996a0a"},
     {e:"🥦", n:"西兰花", bg:"#cbf891", edge:"#88df16", c:"#5b990a"},
-    {e:"🍇", n:"葡萄", bg:"#c491f8", edge:"#7a16df", c:"#520a99"},
-    {e:"🍉", n:"西瓜", bg:"#6ff6df", edge:"#16dfbd", c:"#0a9981"},
-    {e:"🥛", n:"牛奶", bg:"#91baf8", edge:"#1666df", c:"#0a4399"},
+    {e:"🍇", n:"葡萄",   bg:"#c491f8", edge:"#7a16df", c:"#520a99"},
+    {e:"🍉", n:"西瓜",   bg:"#6ff6df", edge:"#16dfbd", c:"#0a9981"},
+    {e:"🥛", n:"牛奶",   bg:"#91baf8", edge:"#1666df", c:"#0a4399"},
     {e:"🌻", n:"向日葵", bg:"#f2faae", edge:"#cbdf16", c:"#8b990a"},
-    {e:"🍄", n:"蘑菇", bg:"#db6ff6", edge:"#b716df", c:"#7d0a99"},
-    {e:"🐰", n:"兔子", bg:"#baaefa", edge:"#3716df", c:"#220a99"},
-    {e:"🦆", n:"鸭子", bg:"#6fc4f6", edge:"#1695df", c:"#0a6599"},
-    {e:"🐷", n:"小猪", bg:"#f66fdb", edge:"#df16b7", c:"#990a7d"},
-    {e:"🍋", n:"柠檬", bg:"#f891d6", edge:"#df169c", c:"#990a6a"},
-    {e:"🍑", n:"桃子", bg:"#9194f8", edge:"#161ddf", c:"#0a0f99"},
+    {e:"🍄", n:"蘑菇",   bg:"#db6ff6", edge:"#b716df", c:"#7d0a99"},
+    {e:"🐰", n:"兔子",   bg:"#baaefa", edge:"#3716df", c:"#220a99"},
+    {e:"🦆", n:"鸭子",   bg:"#6fc4f6", edge:"#1695df", c:"#0a6599"},
+    {e:"🐷", n:"小猪",   bg:"#f66fdb", edge:"#df16b7", c:"#990a7d"},
+    {e:"🍋", n:"柠檬",   bg:"#f891d6", edge:"#df169c", c:"#990a6a"},
+    {e:"🍑", n:"桃子",   bg:"#9194f8", edge:"#161ddf", c:"#0a0f99"},
     {e:"🥝", n:"猕猴桃", bg:"#f891a2", edge:"#df1637", c:"#990a22"},
-    {e:"🍒", n:"樱桃", bg:"#aefae0", edge:"#16df9c", c:"#0a996a"},
-    {e:"🐮", n:"奶牛", bg:"#6f81f6", edge:"#1631df", c:"#0a1d99"},
-    {e:"🐔", n:"小鸡", bg:"#e0aefa", edge:"#9c16df", c:"#6a0a99"},
-    {e:"🐴", n:"小马", bg:"#aef2fa", edge:"#16cbdf", c:"#0a8b99"},
-    {e:"🍌", n:"香蕉", bg:"#9c6ff6", edge:"#5916df", c:"#3a0a99"},
-    {e:"🍊", n:"橙子", bg:"#f191f8", edge:"#d116df", c:"#900a99"},
+    {e:"🍒", n:"樱桃",   bg:"#aefae0", edge:"#16df9c", c:"#0a996a"},
+    {e:"🐮", n:"奶牛",   bg:"#6f81f6", edge:"#1631df", c:"#0a1d99"},
+    {e:"🐔", n:"小鸡",   bg:"#e0aefa", edge:"#9c16df", c:"#6a0a99"},
+    {e:"🐴", n:"小马",   bg:"#aef2fa", edge:"#16cbdf", c:"#0a8b99"},
+    {e:"🍌", n:"香蕉",   bg:"#9c6ff6", edge:"#5916df", c:"#3a0a99"},
+    {e:"🍊", n:"橙子",   bg:"#f191f8", edge:"#d116df", c:"#900a99"},
     {e:"🥑", n:"牛油果", bg:"#d2f66f", edge:"#a9df16", c:"#73990a"},
-    {e:"🥚", n:"鸡蛋", bg:"#faaef5", edge:"#df16d1", c:"#990a90"},
-    {e:"🍯", n:"蜂蜜", bg:"#faaeb3", edge:"#df1623", c:"#990a13"},
-    {e:"🐶", n:"小狗", bg:"#b8faae", edge:"#31df16", c:"#1d990a"},
-    {e:"🍐", n:"梨", bg:"#f66f93", edge:"#df164c", c:"#990a30"},
-    {e:"🥔", n:"土豆", bg:"#aec2fa", edge:"#164cdf", c:"#0a3099"},
+    {e:"🥚", n:"鸡蛋",   bg:"#faaef5", edge:"#df16d1", c:"#990a90"},
+    {e:"🍯", n:"蜂蜜",   bg:"#faaeb3", edge:"#df1623", c:"#990a13"},
+    {e:"🐶", n:"小狗",   bg:"#b8faae", edge:"#31df16", c:"#1d990a"},
+    {e:"🍐", n:"梨",     bg:"#f66f93", edge:"#df164c", c:"#990a30"},
+    {e:"🥔", n:"土豆",   bg:"#aec2fa", edge:"#164cdf", c:"#0a3099"},
     {e:"🍩", n:"甜甜圈", bg:"#6ff66f", edge:"#16df16", c:"#0a990a"}
   ];
   // Paint one ceramic tile face (board / slot / holding / fly clone):
@@ -1447,6 +1448,16 @@
     toastEl.className = "toast show" + (kind ? " " + kind : "");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 2100);
+  }
+  // Every screen switch (menu / level / training / rank) clears the
+  // previous screen's toast and floating score text, so e.g. the
+  // levels 4-6 "no tools" bar never lingers where tools exist.
+  function clearTransient(){
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    toastEl.classList.remove("show");
+    var floats = document.querySelectorAll(".float-text");
+    for (var i = 0; i < floats.length; i++) floats[i].remove();
   }
   function vibrate(pattern){
     try{ if (navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
@@ -2039,8 +2050,7 @@
     document.body.classList.remove("fever");
     combo = 0; maxCombo = 0; clears = 0; lastClearAt = 0;
     announced = {}; dangerLevel = 0; moodUntil = 0;
-    clearTimeout(toastTimer);
-    toastEl.classList.remove("show");
+    clearTransient();
     lock = false; over = false; surrendered = false; startAt = null;
     clearInterval(timerInt); timerEl.textContent = "0:00";
 
@@ -2083,6 +2093,7 @@
   }
 
   function startLevel(lv){
+    clearTransient();
     mode = "single";
     level = lv;
     singleLevel = lv;
@@ -2112,6 +2123,7 @@
   }
 
   function startTraining(stage){
+    clearTransient();
     mode = "training";
     training.stage = Math.max(1, stage);
     saveTraining();
@@ -2130,6 +2142,7 @@
   }
 
   function showMenu(){
+    clearTransient();
     overlayEl.classList.remove("show");
     clearInterval(timerInt);
     lock = false;
@@ -2141,6 +2154,7 @@
     window.scrollTo(0, 0);
   }
   function showGame(){
+    clearTransient();
     document.getElementById("menu").classList.add("screen-hidden");
     document.getElementById("rankScreen").classList.add("screen-hidden");
     document.getElementById("gameWrap").classList.remove("screen-hidden");
@@ -3050,6 +3064,7 @@
     });
   }
   function showRank(skipSubmit){
+    clearTransient();
     document.getElementById("menu").classList.add("screen-hidden");
     document.getElementById("gameWrap").classList.add("screen-hidden");
     document.getElementById("rankScreen").classList.remove("screen-hidden");
