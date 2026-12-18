@@ -392,7 +392,7 @@
     </button>
   </div>
 
-  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
+  <p class="howto">《郭了个郭》：点亮着的方块把它移入槽位，凑齐 3 个相同自动消除，连续消除还有连消夸奖。<br>槽位只有 7 格，填满就输啦。第 2 关起是原版死局模式：场上经常看不到 3 张一样的牌，第三张埋在下面，这一局可能根本无解，输了就重开换一局碰运气。第 1–3 关移出、撤回、洗牌各有 1 次；第 4 关起本关无道具可供使用，全靠自己。实在打不过就点「我认输」，举白旗也算通过本关。通关第六关还有神秘惊喜等你 🎁</p>
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
@@ -429,7 +429,19 @@
     {e:"🍋", bg:"#fffbd6", edge:"#e8dc7d"},
     {e:"🍑", bg:"#ffe9dc", edge:"#f0b48f"},
     {e:"🥝", bg:"#e9f7dc", edge:"#a8cc82"},
-    {e:"🍒", bg:"#ffe3ea", edge:"#eda0b4"}
+    {e:"🍒", bg:"#ffe3ea", edge:"#eda0b4"},
+    {e:"🐮", bg:"#fdf1e7", edge:"#d9bda6"},
+    {e:"🐔", bg:"#fff6e0", edge:"#e8cf96"},
+    {e:"🐴", bg:"#f7ead9", edge:"#d3ab7d"},
+    {e:"🍌", bg:"#fffbd0", edge:"#e6d67a"},
+    {e:"🍊", bg:"#ffeeda", edge:"#f0b57e"},
+    {e:"🥑", bg:"#e6f5da", edge:"#a5c98a"},
+    {e:"🥚", bg:"#fdf8ec", edge:"#ddd0ac"},
+    {e:"🍯", bg:"#fff0d2", edge:"#e3b96e"},
+    {e:"🐶", bg:"#fdf3e3", edge:"#dec39a"},
+    {e:"🍐", bg:"#f2f7d9", edge:"#c2d68a"},
+    {e:"🥔", bg:"#f7ecd7", edge:"#d8bd8f"},
+    {e:"🍩", bg:"#ffe9f2", edge:"#eba9c4"}
   ];
 
   var boardEl = document.getElementById("board");
@@ -579,7 +591,9 @@
       xs.forEach(function(x){ ys.forEach(function(y){ pos.push({x:x,y:y,z:0}); }); });
       [1,2,3].forEach(function(x){ [1,2].forEach(function(y){ pos.push({x:x,y:y,z:1}); }); });
       [1.5,2.5,3.5].forEach(function(x){ pos.push({x:x,y:1.5,z:2}); });
-      return { cols:5, rows:4, pos:pos, maxOpen:3, newWeight:1, completeWeight:1.2 };
+      // Level 1 stays a warm-up: dealt along a winning order, always solvable.
+      return { cols:5, rows:4, pos:pos, maxOpen:3, newWeight:1, completeWeight:1.2,
+               typeMin:20, typeMax:20, deadly:false };
     }
     var conf = {
       2: { cols:7,  rows:8,  counts:[42,33,24,15,9,6] },                                  // 129
@@ -614,26 +628,32 @@
       layer.forEach(function(p){ pos.push({x:p.x,y:p.y,z:p.z}); });
       below = layer;
     });
-    // Higher maxOpen / newWeight and lower completeWeight mean more types
-    // crowding the slot at once and pairs lingering longer before the
-    // third copy shows up. Levels 4-6 are tuned to be brutal — and they
-    // have no tools at all, so the slot has to be managed by hand.
-    var tune = (lv === 6) ? { maxOpen:6, newWeight:16, completeWeight:0.35 } :
-               (lv === 5) ? { maxOpen:6, newWeight:14, completeWeight:0.4 } :
-               (lv === 4) ? { maxOpen:6, newWeight:12, completeWeight:0.45 } :
-               (lv === 3) ? { maxOpen:6, newWeight:8,  completeWeight:0.6 } :
-                            { maxOpen:5, newWeight:5,  completeWeight:0.9 };
+    // From level 2 on this is the original game's dead-end deal: far more
+    // types than the slot can hold (maxOpen well past 7), new types keep
+    // opening while pairs wait for a buried third copy, and nothing
+    // guarantees the deal is solvable at all. The type count rolls within
+    // a range each game, so some deals are dead on arrival and some have
+    // a way through — restarting re-rolls the luck. Levels 4-6 also have
+    // no tools, so the slot has to be managed by hand.
+    var tune = (lv === 6) ? { maxOpen:14, typeMin:27, typeMax:29 } :
+               (lv === 5) ? { maxOpen:13, typeMin:24, typeMax:26 } :
+               (lv === 4) ? { maxOpen:11, typeMin:17, typeMax:19 } :
+               (lv === 3) ? { maxOpen:10, typeMin:16, typeMax:18 } :
+                            { maxOpen:9,  typeMin:15, typeMax:17 };
     return { cols:cols, rows:rows, pos:pos,
-             maxOpen:tune.maxOpen, newWeight:tune.newWeight,
-             completeWeight:tune.completeWeight };
+             maxOpen:tune.maxOpen, newWeight:20, completeWeight:0.25,
+             typeMin:tune.typeMin, typeMax:tune.typeMax, deadly:true };
   }
 
-  function assignTypes(pos, maxOpen, newWeight, completeWeight){
-    // Find a valid removal order first, then deal types along that order
-    // while simulating the 7-slot bar: at most maxOpen types are ever
-    // "open" at once and the simulated slot never overflows, so following
-    // the order always wins — hard, but never impossible. Higher maxOpen
-    // and newWeight mean more types crowding the slot at the same time.
+  function assignTypes(pos, gen){
+    // Deal types along a random removal order. Level 1 (deadly:false)
+    // simulates the 7-slot bar while dealing, so following the order
+    // always wins. From level 2 (deadly:true) that protection is gone,
+    // like the original game: maxOpen types can be "open" at once, far
+    // more than the slot holds, third copies stay buried under other
+    // tiles, and the surface is capped below so no three matching tiles
+    // are ever visible at the start. Some of these deals cannot be won
+    // at all — a genuine dead end, not just a hard one.
     // Cover graph via a half-grid spatial hash: coordinates are multiples
     // of 0.5, so anything overlapping a tile sits in its own cell or the
     // 8 neighbouring half-cells. Keeps level 6 (1002 tiles) instant
@@ -655,6 +675,7 @@
         }
       }
     });
+    var initialCover = coverCount.slice();
     var freeList = [];
     coverCount.forEach(function(c, i){ if (c === 0) freeList.push(i); });
     var order = [];
@@ -668,12 +689,19 @@
         if (--coverCount[i] === 0) freeList.push(i);
       });
     }
+    // This deal uses a random subset of the patterns; how many is rolled
+    // per game (typeMin..typeMax), which is what makes some deals dead
+    // and others merely brutal.
+    var typeCount = gen.typeMin +
+      Math.floor(Math.random() * (gen.typeMax - gen.typeMin + 1));
+    var subset = shuffleArr(TYPES.map(function(_, i){ return i; }))
+      .slice(0, typeCount);
     // Balanced quotas: every type gets a similar number of triples.
     var triples = pos.length / 3;
-    var quota = TYPES.map(function(){ return 0; });
+    var quota = subset.map(function(){ return 0; });
     var dealt = 0;
     while (dealt < triples){
-      var round = shuffleArr(TYPES.map(function(_, i){ return i; }));
+      var round = shuffleArr(subset.map(function(_, i){ return i; }));
       for (var r = 0; r < round.length && dealt < triples; r++){
         quota[round[r]] += 3;
         dealt++;
@@ -682,19 +710,23 @@
     var open = {}, openCount = 0, slotSize = 0, seq = [];
     while (seq.length < pos.length){
       var cand = [], weights = [];
-      for (var t = 0; t < TYPES.length; t++){
+      for (var t = 0; t < typeCount; t++){
         if (quota[t] <= 0) continue;
         var c = open[t] || 0;
-        if (c === 0 && openCount >= maxOpen) continue;
-        if (slotSize >= 6 && c !== 2) continue;
-        if (slotSize === 5 && c === 0){
-          // Landing on 6 is only safe if some open type can complete next.
-          var hasPair = false;
-          for (var k in open){ if (open[k] === 2){ hasPair = true; break; } }
-          if (!hasPair) continue;
+        if (c === 0 && openCount >= gen.maxOpen) continue;
+        if (!gen.deadly){
+          // Warm-up only: never deal a sequence the slot cannot survive.
+          if (slotSize >= 6 && c !== 2) continue;
+          if (slotSize === 5 && c === 0){
+            // Landing on 6 is only safe if some open type completes next.
+            var hasPair = false;
+            for (var k in open){ if (open[k] === 2){ hasPair = true; break; } }
+            if (!hasPair) continue;
+          }
         }
         cand.push(t);
-        weights.push(c === 0 ? newWeight : (c === 2 ? completeWeight : 2));
+        weights.push(c === 0 ? gen.newWeight :
+                     (c === 2 ? gen.completeWeight : 2));
       }
       var sum = weights.reduce(function(s, w){ return s + w; }, 0);
       var roll = Math.random() * sum, idx = 0;
@@ -708,14 +740,58 @@
       if (open[chosen] === 3){ delete open[chosen]; openCount--; slotSize -= 3; }
     }
     var types = new Array(pos.length);
-    order.forEach(function(posIdx, i){ types[posIdx] = seq[i]; });
+    order.forEach(function(posIdx, i){ types[posIdx] = subset[seq[i]]; });
+    if (gen.deadly) capVisibleTypes(pos, types, initialCover);
     return types;
+  }
+
+  function capVisibleTypes(pos, types, initialCover){
+    // The original game's signature dead end: looking at the board, no
+    // three tiles match. Swap types between surface and buried tiles
+    // (totals per type stay multiples of 3) until every type shows at
+    // most twice among the initially free tiles, preferring swaps that
+    // surface a brand-new single and bury the spare copy deep. Only
+    // gives up when there are more free tiles than twice the type
+    // count, which the per-level ranges make rare.
+    var freeIdx = [], buriedIdx = [];
+    initialCover.forEach(function(c, i){
+      (c === 0 ? freeIdx : buriedIdx).push(i);
+    });
+    for (var guard = 0; guard < 1000; guard++){
+      var visible = {};
+      freeIdx.forEach(function(i){
+        visible[types[i]] = (visible[types[i]] || 0) + 1;
+      });
+      var overType = -1;
+      for (var t in visible){ if (visible[t] > 2){ overType = Number(t); break; } }
+      if (overType === -1) return;
+      var freePos = -1;
+      for (var f = freeIdx.length - 1; f >= 0; f--){
+        if (types[freeIdx[f]] === overType){ freePos = freeIdx[f]; break; }
+      }
+      var best = -1, bestScore = null;
+      buriedIdx.forEach(function(i){
+        var shown = visible[types[i]] || 0;
+        if (shown >= 2) return;
+        // Prefer surfacing a new single, then the deepest buried tile.
+        var score = [shown, pos[i].z, -initialCover[i]];
+        if (!bestScore || score[0] < bestScore[0] ||
+            (score[0] === bestScore[0] && (score[1] < bestScore[1] ||
+             (score[1] === bestScore[1] && score[2] < bestScore[2])))){
+          best = i; bestScore = score;
+        }
+      });
+      if (best === -1) return;
+      var tmp = types[freePos];
+      types[freePos] = types[best];
+      types[best] = tmp;
+    }
   }
 
   function startLevel(lv){
     level = lv;
     var gen = genPositions(lv);
-    var types = assignTypes(gen.pos, gen.maxOpen, gen.newWeight, gen.completeWeight);
+    var types = assignTypes(gen.pos, gen);
     tiles = gen.pos.map(function(p, i){
       return { id:i, x:p.x, y:p.y, z:p.z, type:types[i], state:"board", el:null };
     });
@@ -767,17 +843,17 @@
     });
 
     say(lv === 1 ? "点三块一样的就能消除！" :
-        lv === 2 ? "地狱第二关，129 块六层叠，冷静慢慢来…" :
-        lv === 3 ? "噩梦第三关，189 块七层叠，槽位会挤得很满…" :
-        lv === 4 ? "第四关·无人能过：234 块，本关无道具可供使用，祝你好运…" :
-        lv === 5 ? "第五关·羊山羊海：540 块八层叠，本关无道具可供使用…" :
-                   "第六关·千羊绝境：无道具，通关有神秘惊喜！",
+        lv === 2 ? "地狱第二关：129 块，场上看不到 3 张一样的，小心死局…" :
+        lv === 3 ? "噩梦第三关：189 块，第三张全埋着，死局说来就来…" :
+        lv === 4 ? "第四关·无人能过：234 块、无道具，还可能一开局就是死局…" :
+        lv === 5 ? "第五关·羊山羊海：540 块、无道具，经常满场凑不齐三张…" :
+                   "第六关·千羊绝境：无道具、可能死局，通关有神秘惊喜！",
         lv === 6 ? "excited" : lv >= 3 ? "worried" : "happy",
         lv === 6 ? "🎁" : lv >= 4 ? "👑" : lv === 3 ? "😱" : "🌿");
     renderAll();
     if (lv === 6){
       showModal("🎁", "神秘惊喜预告",
-        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用，惊喜就在终点等你——敢不敢冲？",
+        "通关第六关「千羊绝境」将会获得一份神秘惊喜！1002 块十二层叠、本关无道具可供使用，场上经常看不到 3 张一样的牌，这一局甚至可能从一开始就是死局。惊喜就在终点等你——敢不敢冲？",
         [
           { label:"开始挑战，冲向惊喜 🎁", onClick:function(){
               toast("🚫 本关无道具可供使用", "danger", 2600);
@@ -820,6 +896,16 @@
   }
   function freeOfType(type){
     return freeTiles().filter(function(t){ return t.type === type; });
+  }
+  function hasVisibleTriple(){
+    // The dead-end tell: no type shows three free copies on the board.
+    var counts = {};
+    var free = freeTiles();
+    for (var i = 0; i < free.length; i++){
+      counts[free[i].type] = (counts[free[i].type] || 0) + 1;
+      if (counts[free[i].type] >= 3) return true;
+    }
+    return false;
   }
   function clearHints(){
     tiles.forEach(function(t){ if (t.el) t.el.classList.remove("hint"); });
@@ -1059,22 +1145,24 @@
           say("只剩一格！快点亮着的 " + TYPES[need].e + " 消除！", "worried", "😱");
           hintTiles([match[0]]);
         } else {
-          say(noTools() ? "只剩一格，" + TYPES[need].e + " 还埋着，本关无道具可供使用，只能赌啦！" :
-                          "只剩一格，" + TYPES[need].e + " 还埋着，考虑用道具！", "worried", "😱");
+          say(noTools() ? "死局了！只剩一格，" + TYPES[need].e + " 的第三张还埋着，本关无道具可供使用！" :
+                          "死局预警！只剩一格，" + TYPES[need].e + " 的第三张还埋着，快用道具！", "worried", "😱");
         }
       } else {
-        say(noTools() ? "只剩一格且没有成对图案，本关无道具可供使用，危险！" :
-                        "只剩一格且没有成对图案，快用道具救命！", "worried", "😱");
+        say(noTools() ? "死局了！只剩一格，场上凑不齐三张一样的，本关无道具可供使用！" :
+                        "死局预警！只剩一格且没有成对图案，快用道具救命！", "worried", "😱");
       }
     } else if (slot.length === 5){
       if (pairs.length){
         var need5 = pairs[0], match5 = freeOfType(need5);
         say(match5.length ? "槽位快满啦，先把 " + TYPES[need5].e + " 凑齐消除！" :
-                            "槽位快满啦，" + TYPES[need5].e + " 还埋在下面…",
+                            "死局预警：槽位只剩两格，" + TYPES[need5].e + " 的第三张还埋在下面…",
             "worried", "⚠️");
         if (match5.length) hintTiles([match5[0]]);
       } else {
-        say("槽位只剩两格，别再乱开新图案啦！", "worried", "⚠️");
+        say(hasVisibleTriple() ? "槽位只剩两格，别再乱开新图案啦！" :
+                                 "死局预警：槽位只剩两格，场上还看不到三张一样的！",
+            "worried", "⚠️");
       }
     } else if (ids.length === 2){
       var matchPair = freeOfType(type);
@@ -1249,8 +1337,8 @@
         surrendered ? "认输通过第 " + level + " 关！" : "第 " + level + " 关通过！",
         (surrendered ? "你举白旗啦，小羊决定放你过关。" : "") +
         "用时 " + elapsedText() + "，点了 " + moves + " 次，最高 " + maxCombo + " 连消。" +
-        (level === 1 ? "真正的挑战在第二关——据说没几个人能过。" :
-         level === 2 ? "地狱关都拿下了？前面还有噩梦第三关，六种图案同时挤槽位的那种。" :
+        (level === 1 ? "真正的挑战在第二关——原版死局模式，场上看不到三张一样的，据说没几个人能过。" :
+         level === 2 ? "死局都让你盘活了？前面还有噩梦第三关，第三张埋得更深的那种。" :
          level === 3 ? "噩梦关居然过了……前面是第四关「无人能过」，234 块，而且本关无道具可供使用，你确定？" :
          level === 4 ? "「无人能过」真被你过了？！前面是第五关「羊山羊海」，540 块八层叠，同样无道具。" :
                        "540 块都清完了……最后是第六关「千羊绝境」，1002 块十二层叠，无道具，羊群劝你三思。"),
@@ -1310,11 +1398,11 @@
                       level === 3 ? "羊群集体叹气" :
                       level === 2 ? "羊群叹了口气" : "就差一点点",
         "槽位填满了，本局消除了 " + pct + "%（" + eliminated + "/" + total + " 块），最高 " + maxCombo + " 连消，坚持了 " + elapsedText() + "。" +
-        (level === 6 ? "1002 块还无道具，这一关本来就没打算让人过，不服再来？" :
-         level === 5 ? "540 块还无道具，羊山不是一天堆成的，再试一次？" :
-         level === 4 ? "这一关本来就没打算让人过，而且无道具，不服再来？" :
-         level === 3 ? "噩梦关本来就难，再试一次？" :
-         level === 2 ? "第二关本来就难，再试一次？" : "再来一局肯定能过！"),
+        (level === 6 ? "1002 块还无道具，这一局可能从一开始就是死局，场上根本凑不齐三张一样的。重开换一局，说不定有活路？" :
+         level === 5 ? "540 块还无道具，这一局可能开局就是死局。重开换一局碰碰运气？" :
+         level === 4 ? "这一关本来就没打算让人过，而且无道具、还可能开局死局。重开换一局？" :
+         level === 3 ? "噩梦关的死局就是这样，第三张埋着不出来。重开换一局，说不定有活路？" :
+         level === 2 ? "原版死局就是这样：场上看不到三张一样的。这一局可能根本无解，重开换一局？" : "再来一局肯定能过！"),
         [
           { label:"再来一局", onClick:function(){ startLevel(level); } },
           ...(level > 1 ? [{ label:"回第一关热身", ghost:true, onClick:function(){ startLevel(1); } }] : [])
