@@ -275,6 +275,27 @@ body.shake{animation:bodyshake .45s ease}
       box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 rgba(0,0,0,.24);
     }
   }
+  /* attack target picker (3+ players only) */
+  #targetOverlay{position:fixed;inset:0;background:rgba(6,24,15,.55);z-index:60;
+    display:none;align-items:flex-end;justify-content:center;
+    -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3)}
+  #targetOverlay.show{display:flex}
+  #targetSheet{width:min(94vw,440px);margin-bottom:18px;padding:18px;border-radius:26px;
+    background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%),rgba(27,74,53,.72);
+    -webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%);
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(0,0,0,.4);
+    animation:targetup .22s cubic-bezier(.2,.9,.25,1)}
+  @keyframes targetup{from{transform:translateY(24px);opacity:0}}
+  #targetTitle{font-size:17px;font-weight:800;text-align:center;margin-bottom:12px;color:var(--ink)}
+  .target-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:8px;
+    padding:12px 14px;min-height:56px;border-radius:18px;background:var(--surface-2);
+    color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+  .target-row .tname{font-weight:800;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .target-row .tmeta{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .target-row .tbar{flex:0 0 72px;height:8px;border-radius:99px;background:var(--well);overflow:hidden}
+  .target-row .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2BB673,var(--accent))}
+  #targetCancel{width:100%;margin-top:4px}
 </style>
 </head>
 <body>
@@ -323,7 +344,7 @@ body.shake{animation:bodyshake .45s ease}
       <button data-attack="freeze">❄️ 冰封3秒</button>
       <button data-attack="shuffle">🌀 打乱牌堆</button>
     </div>
-    <div class="hint" style="margin-top:6px">攻击随机对手 · 每次耗3能量 · 槽满7格出局</div>
+    <div class="hint" style="margin-top:6px">3人以上可选攻击目标 · 每次耗3能量 · 槽满7格出局</div>
   </div>
 
   <div id="result" class="card">
@@ -339,6 +360,13 @@ body.shake{animation:bodyshake .45s ease}
 <div id="toast"></div>
 <div id="countdown"></div>
 <div id="freeze">❄️ 被冰封了 ❄️</div>
+<div id="targetOverlay">
+  <div id="targetSheet">
+    <div id="targetTitle">打谁？</div>
+    <div id="targetList"></div>
+    <button id="targetCancel" class="secondary">取消</button>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -712,11 +740,53 @@ setInterval(()=>{ // junk expiry + freeze overlay + cooldown refresh
   if(playing)renderPlayers();
 },500);
 
+const ATTACK_LABEL={junk:"💩 塞废牌",freeze:"❄️ 冰封",shuffle:"🌀 打乱"};
+let pendingAttackKind=null;
+function aliveOpponents(){
+  return players.filter(p=>p.pid!==myPid&&p.status==="playing"&&p.connected!==false);
+}
+function fireAttack(kind,target){
+  sfx.attack(kind);
+  comboPop((ATTACK_LABEL[kind]||"⚔️")+(target?" → "+target.name:"")+"！");
+  attackCooldownUntil=Date.now()+5000;
+  send({type:"attack",kind:kind,targetId:target?target.pid:undefined});
+  renderPlayers();
+}
+function closeTargetPicker(){pendingAttackKind=null;$("targetOverlay").classList.remove("show");}
+function openTargetPicker(kind,opponents){
+  pendingAttackKind=kind;
+  $("targetTitle").textContent=ATTACK_LABEL[kind]+" — 打谁？";
+  $("targetList").innerHTML=opponents.map(p=>{
+    const pct=Math.max(0,Math.min(100,(TOTAL-p.remaining)/TOTAL*100));
+    return `<button class="target-row" data-target="${escapeHtml(p.pid)}">
+      <span class="tname">${p.host?"👑":""}${escapeHtml(p.name)}</span>
+      <span class="tbar"><i style="width:${pct}%"></i></span>
+      <span class="tmeta">剩${p.remaining}张</span></button>`;
+  }).join("");
+  $("targetList").querySelectorAll("[data-target]").forEach(btn=>{
+    btn.onclick=()=>{
+      const target=aliveOpponents().find(p=>p.pid===btn.dataset.target);
+      const k=pendingAttackKind;closeTargetPicker();
+      if(!target){toast("目标已不在对局中");return;}
+      if(myEnergy<3||Date.now()<attackCooldownUntil){toast("能量不够或冷却中");return;}
+      fireAttack(k,target);
+    };
+  });
+  $("targetOverlay").classList.add("show");
+}
+$("targetCancel").onclick=closeTargetPicker;
+$("targetOverlay").addEventListener("click",e=>{if(e.target===$("targetOverlay"))closeTargetPicker();});
 document.querySelectorAll("[data-attack]").forEach(b=>{
-  b.onclick=()=>{if(myEnergy<3){toast("能量不够，先消除攒能量");sfx.danger();return;}
-    sfx.attack(b.dataset.attack);comboPop({junk:"💩 塞废牌！",freeze:"❄️ 冰封！",shuffle:"🌀 打乱！"}[b.dataset.attack]||"⚔️");
-    attackCooldownUntil=Date.now()+5000;send({type:"attack",kind:b.dataset.attack});
-    renderPlayers();};
+  b.onclick=()=>{
+    if(!playing)return;
+    if(myEnergy<3){toast("能量不够，先消除攒能量");sfx.danger();return;}
+    if(Date.now()<attackCooldownUntil){toast("攻击冷却中…");return;}
+    const opponents=aliveOpponents();
+    if(!opponents.length){toast("没有可攻击的对手");return;}
+    // 双人对局（只有1个对手）直接打，不弹选择框；3人及以上才选目标
+    if(opponents.length===1){fireAttack(b.dataset.attack,opponents[0]);return;}
+    openTargetPicker(b.dataset.attack,opponents);
+  };
 });
 function applyAttack(kind,from){
   if(!playing)return;
@@ -791,7 +861,7 @@ async function connect(){
     else if(m.type==="start"){
       players=m.players;roomState="playing";
       tiles=genBoard(m.seed);slot=[];clears=0;energyEarned=0;combo=0;prevRemaining={};dangerWarned={};
-      playing=true;locked=true;freezeUntil=0;
+      playing=true;locked=true;freezeUntil=0;closeTargetPicker();
       show("game");renderBoard();renderPlayers();
       let n=3;const cd=$("countdown");cd.style.display="flex";cd.textContent=n;sfx.count();
       const iv=setInterval(()=>{n--;
@@ -803,7 +873,7 @@ async function connect(){
     else if(m.type==="event"){toast(m.text);}
     else if(m.type==="error"){toast("⚠️ "+m.text);}
     else if(m.type==="gameover"){
-      playing=false;locked=true;roomState="finished";
+      playing=false;locked=true;roomState="finished";closeTargetPicker();
       const mine=m.ranking.find(r=>r.pid===myPid);
       const winner=m.ranking[0];
       $("winner").style.display=mine&&mine.rank===1?"block":"none";
