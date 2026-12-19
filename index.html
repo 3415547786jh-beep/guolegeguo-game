@@ -2910,8 +2910,10 @@
 
 
   /* ---------- leaderboard ----------
-     Host discovery: GET tunnel.json -> {host}, then
-     POST /rank/submit (server merges by max) and GET /rank/list (top 50).
+     Direct first: POST /rank/submit (server merges by max) and
+     GET /rank/list (top 50) on the duckdns host; only if the direct
+     request fails, fall back to host discovery (GET tunnel.json ->
+     {host}) and retry the same path on the tunnel host.
      Nickname + random deviceId live in localStorage; auto-submit after a
      single-player TRUE clear or a training level-up fails silently.
      Surrendered levels never count: singleLevel only ever carries the
@@ -2941,10 +2943,13 @@
     try{ return Math.max(0, parseInt(localStorage.getItem(RANK_VERSUS_KEY), 10) || 0); }
     catch(e){ return 0; }
   }
+  var RANK_DIRECT_BASE = "https://guolegeguo.duckdns.org:28486";
   function rankFetch(url, opts){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 7000) : null;
-    var o = opts || {};
+    // Copy opts so a fallback retry never reuses an aborted signal.
+    var o = {}, k;
+    for (k in (opts || {})) o[k] = opts[k];
     if (ctrl) o.signal = ctrl.signal;
     return fetch(url, o).then(function(r){
       if (timer) clearTimeout(timer);
@@ -2964,6 +2969,15 @@
         .catch(function(err){ rankHostPromise = null; throw err; });
     }
     return rankHostPromise;
+  }
+  // Direct duckdns request first; on any failure (network, timeout,
+  // non-OK status) fall back to tunnel.json -> tunnel host, same path.
+  function rankRequest(path, opts){
+    return rankFetch(RANK_DIRECT_BASE + path, opts).catch(function(){
+      return rankResolveHost().then(function(host){
+        return rankFetch("https://" + host + path, opts);
+      });
+    });
   }
   function rankPayload(){
     return {
@@ -2989,12 +3003,10 @@
       localStorage.setItem("guo-rank-best", JSON.stringify(best));
     }catch(e){}
     if (!rankName()) return Promise.resolve(false);   // no nickname yet: stay off-board
-    return rankResolveHost().then(function(host){
-      return rankFetch("https://" + host + "/rank/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(rankPayload())
-      });
+    return rankRequest("/rank/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(rankPayload())
     }).then(function(){ return true; }).catch(function(){ return false; });
   }
   function rankEscape(t){
@@ -3046,9 +3058,7 @@
     var status = document.getElementById("rankStatus");
     status.className = "rank-status";
     status.textContent = "正在拉取榜单…";
-    return rankResolveHost().then(function(host){
-      return rankFetch("https://" + host + "/rank/list");
-    }).then(function(j){
+    return rankRequest("/rank/list").then(function(j){
       var rows = Array.isArray(j) ? j : (j && (j.list || j.rows || j.data)) || [];
       rows = rows.slice(0, 50);
       if (!rows.length){
